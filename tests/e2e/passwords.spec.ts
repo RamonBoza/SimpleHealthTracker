@@ -3,6 +3,82 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { emptyDay } from "../../lib/model";
 
+test("buffon muestra y ejecuta el botón de restablecer contraseña", async ({
+  page,
+}) => {
+  const baseURL = "http://127.0.0.1:3100";
+  const headers = { Origin: baseURL };
+  const target = await request.newContext({
+    baseURL,
+    extraHTTPHeaders: headers,
+  });
+  const username = `ResetUI${Date.now()}`;
+  const newPassword = "ClaveDesdeAdmin2026!";
+  try {
+    expect(
+      (
+        await target.post("/api/register", {
+          data: {
+            username,
+            email: `${username}@example.com`,
+            password: "ClaveAnterior2026!",
+            consent: true,
+          },
+        })
+      ).ok(),
+    ).toBeTruthy();
+    expect(
+      (
+        await page.request.post("/api/login", {
+          headers,
+          data: { identity: "buffon", password: "SoloPruebasBuffon2026!" },
+        })
+      ).ok(),
+    ).toBeTruthy();
+    await page.goto("/");
+    await page
+      .getByRole("button", { name: "Administración", exact: true })
+      .click();
+    await page.getByLabel("Buscar cuenta").fill(username);
+    await expect(
+      page.getByRole("button", { name: "Resetear contraseña", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Resetear contraseña", exact: true })
+      .click();
+    await page
+      .getByLabel("Motivo (sin copiar datos sensibles)")
+      .fill("Restablecimiento solicitado para la cuenta de prueba");
+    await page
+      .getByLabel("Nueva contraseña del usuario", { exact: true })
+      .fill(newPassword);
+    await page
+      .getByLabel("Repetir contraseña del usuario", { exact: true })
+      .fill(newPassword);
+    await page.screenshot({
+      path: "test-results/admin-password-reset.png",
+      fullPage: true,
+    });
+    const saved = page.waitForResponse(
+      (r) => r.url().endsWith("/api/admin") && r.request().method() === "POST",
+    );
+    await page
+      .getByRole("button", { name: "Confirmar acción", exact: true })
+      .click();
+    expect((await saved).ok()).toBeTruthy();
+    expect((await target.get("/api/me")).status()).toBe(401);
+    expect(
+      (
+        await target.post("/api/login", {
+          data: { identity: username, password: newPassword },
+        })
+      ).ok(),
+    ).toBeTruthy();
+  } finally {
+    await target.dispose();
+  }
+});
+
 test("buffon y contraseñas: permisos, cambio personal, reset y revocación", async ({
   page,
 }) => {
