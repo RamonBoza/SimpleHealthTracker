@@ -18,6 +18,18 @@ La recuperación por correo necesita SMTP real. Sin configurarlo, la aplicación
 
 ## Cuenta administradora
 
+### Administrador buffon desde Vercel
+
+En Settings → Environment Variables configura `BUFFON_ADMIN_PASSWORD` para Production, con al menos 12 caracteres y como máximo 72 bytes UTF-8. Es un secreto del servidor: no uses el prefijo `NEXT_PUBLIC_`. Vuelve a desplegar e inicia sesión con **buffon** y esa contraseña. No necesita SMTP ni ejecutar un comando de creación: la cuenta se crea al primer acceso, con un correo interno no entregable.
+
+La identidad buffon queda reservada y nunca se eleva una cuenta existente con ese nombre/correo. Si ya está ocupado, la creación se detiene. Cambiar la variable y desplegar actualiza su contraseña y revoca sus sesiones al siguiente acceso; quitarla deshabilita el acceso de buffon. Su contraseña no se puede cambiar desde la web ni mediante recuperación por correo.
+
+En Administración, **Resetear contraseña** permite asignar una contraseña nueva a un usuario normal, confirmar su valor y justificar el motivo. Se conserva su historial, se cierran sus sesiones y se anulan sus enlaces de recuperación. La acción queda auditada sin guardar la contraseña en la auditoría; el administrador debe comunicar la nueva contraseña al usuario. No permite restablecer otras cuentas administradoras.
+
+Cada usuario normal dispone de **Opciones → Cambiar contraseña**, introduciendo la anterior, la nueva y su confirmación. Tras cambiarla conserva la sesión actual, se cierran las demás y se invalidan enlaces anteriores.
+
+### Administrador creado por consola (alternativa existente)
+
 En `.env.local`, configura `ADMIN_EMAIL`, `ADMIN_USERNAME` y una `ADMIN_PASSWORD` de 12–72 caracteres. Ejecuta:
 
 ```powershell

@@ -7,6 +7,11 @@ import { z } from "zod";
 import { query, init } from "@/lib/db";
 import { allowedOrigin } from "@/lib/origin";
 import {
+  buffonId,
+  isBuffonIdentity,
+  ensureBuffonAdmin,
+} from "@/lib/buffon-admin";
+import {
   currentUser,
   createSession,
   digest,
@@ -45,6 +50,7 @@ const publicUser = (u: Record<string, any>) => ({
   username: u.username,
   email: u.email,
   admin: isAdmin(u),
+  passwordManaged: u.id === buffonId,
   settings: settingsSchema.parse(JSON.parse(u.settings)),
 });
 async function removeUser(id: string) {
@@ -93,6 +99,11 @@ async function handle(req: NextRequest) {
     const data = z
       .object({ username, email, password, consent: z.literal(true) })
       .parse(await body(req));
+    if (isBuffonIdentity(data.username) || isBuffonIdentity(data.email))
+      throw new HttpError(
+        409,
+        "Ese nombre está reservado para administración.",
+      );
     await limit("register:" + data.email, 5);
     const id = randomUUID();
     const hash = await bcrypt.hash(data.password, 12);
@@ -129,6 +140,8 @@ async function handle(req: NextRequest) {
       .parse(await body(req));
     await limit("login:" + data.identity.toLowerCase(), 10);
     await limit("login-global", 300);
+    if (isBuffonIdentity(data.identity) && !(await ensureBuffonAdmin()))
+      throw new HttpError(401, "Usuario o contraseña incorrectos.");
     const [u] = await query(
       "SELECT * FROM users WHERE email=? OR username_key=?",
       [data.identity.toLowerCase(), data.identity.toLowerCase()],
@@ -158,7 +171,7 @@ async function handle(req: NextRequest) {
         "La recuperación por correo aún no está configurada.",
       );
     const [u] = await query("SELECT * FROM users WHERE email=?", [data.email]);
-    if (u) {
+    if (u && u.id !== buffonId) {
       const token = randomBytes(32).toString("hex");
       await query("INSERT INTO resets(token,user_id,expires) VALUES(?,?,?)", [
         digest(token),
@@ -203,6 +216,11 @@ async function handle(req: NextRequest) {
     );
     if (!reset)
       throw new HttpError(400, "El enlace ha caducado o ya se ha utilizado.");
+    if (reset.user_id === buffonId)
+      throw new HttpError(
+        400,
+        "La contraseña de buffon se configura en Vercel.",
+      );
     await query("UPDATE users SET password=? WHERE id=?", [
       hash,
       reset.user_id,
@@ -221,6 +239,35 @@ async function handle(req: NextRequest) {
   }
   const user = await currentUser();
   if (op === "me" && req.method === "GET") return publicUser(user);
+  if (op === "password" && req.method === "PUT") {
+    if (user.id === buffonId)
+      throw new HttpError(
+        400,
+        "La contraseña de buffon se cambia con BUFFON_ADMIN_PASSWORD en Vercel.",
+      );
+    const data = z
+      .object({
+        currentPassword: z.string().min(1).max(72),
+        newPassword: password,
+      })
+      .parse(await body(req));
+    await limit("password:" + user.id, 5);
+    if (!(await bcrypt.compare(data.currentPassword, user.password)))
+      throw new HttpError(403, "La contraseña anterior no es correcta.");
+    const changed = await query(
+      "UPDATE users SET password=? WHERE id=? AND password=? RETURNING id",
+      [await bcrypt.hash(data.newPassword, 12), user.id, user.password],
+    );
+    if (!changed.length)
+      throw new HttpError(
+        409,
+        "La contraseña ha cambiado. Inicia sesión de nuevo.",
+      );
+    await query("DELETE FROM sessions WHERE user_id=?", [user.id]);
+    await query("DELETE FROM resets WHERE user_id=?", [user.id]);
+    await createSession(user.id);
+    return { ok: true };
+  }
   if (op === "days" && req.method === "GET") {
     const rows = await query(
       "SELECT date,data FROM days WHERE user_id=? ORDER BY date",
@@ -255,6 +302,11 @@ async function handle(req: NextRequest) {
     return { ok: true };
   }
   if (op === "account" && req.method === "DELETE") {
+    if (user.id === buffonId)
+      throw new HttpError(
+        400,
+        "Deshabilita buffon eliminando BUFFON_ADMIN_PASSWORD en Vercel.",
+      );
     const data = z
       .object({ password: z.string(), confirm: z.literal("ELIMINAR") })
       .parse(await body(req));
@@ -278,7 +330,14 @@ async function handle(req: NextRequest) {
       const data = z
         .object({
           target: z.string().uuid(),
-          action: z.enum(["inspect", "ban", "unban", "delete"]),
+          action: z.enum([
+            "inspect",
+            "ban",
+            "unban",
+            "delete",
+            "reset-password",
+          ]),
+          newPassword: password.optional(),
           reason: z.string().trim().min(10).max(500),
           until: z.string().nullable().optional(),
         })
@@ -287,6 +346,9 @@ async function handle(req: NextRequest) {
         data.target,
       ]);
       if (!target) throw new HttpError(404, "Usuario no encontrado.");
+      if (data.action === "reset-password" && !data.newPassword)
+        throw new HttpError(400, "Introduce la nueva contraseña.");
+      await limit("admin-actions:" + user.id, 100);
       if (isAdmin(target) && data.action !== "inspect")
         throw new HttpError(
           400,
@@ -338,6 +400,14 @@ async function handle(req: NextRequest) {
           [target.id],
         );
       if (data.action === "delete") await removeUser(target.id);
+      if (data.action === "reset-password") {
+        await query("UPDATE users SET password=? WHERE id=?", [
+          await bcrypt.hash(data.newPassword!, 12),
+          target.id,
+        ]);
+        await query("DELETE FROM sessions WHERE user_id=?", [target.id]);
+        await query("DELETE FROM resets WHERE user_id=?", [target.id]);
+      }
       return { ok: true };
     }
   }

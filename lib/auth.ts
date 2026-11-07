@@ -1,6 +1,7 @@
 import { randomBytes, createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { query, init } from "./db";
+import { buffonId, ensureBuffonAdmin } from "./buffon-admin";
 export class HttpError extends Error {
   constructor(
     public status: number,
@@ -29,6 +30,18 @@ export async function currentUser() {
     [digest(token), new Date().toISOString()],
   );
   if (!user) throw new HttpError(401, "La sesión ha caducado.");
+  if (user.id === buffonId) {
+    if (!(await ensureBuffonAdmin()))
+      throw new HttpError(401, "Administrador deshabilitado.");
+    const [active] = await query("SELECT token FROM sessions WHERE token=?", [
+      digest(token),
+    ]);
+    if (!active)
+      throw new HttpError(
+        401,
+        "La contraseña del administrador ha cambiado. Inicia sesión de nuevo.",
+      );
+  }
   if (isBanned(user as { banned_until: string | null }))
     throw new HttpError(
       403,

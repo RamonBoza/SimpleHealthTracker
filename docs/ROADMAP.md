@@ -21,6 +21,8 @@ Compilación y pruebas locales pasan. El usuario ha mostrado la aplicación desp
 
 ## 3. Revisión UX y estabilización — fase actual
 
+Ampliación del 7 de noviembre: administrador reservado buffon configurado con `BUFFON_ADMIN_PASSWORD`, restablecimiento administrativo de contraseñas con motivo/auditoría y cambio personal verificando la contraseña anterior. Las sesiones y enlaces previos se revocan; buffon se gestiona exclusivamente mediante su variable de entorno.
+
 Ya incorporado: diseño Stitch, contexto completo de dieta, una comida por tipo y día, sueño en horas/minutos, cinco comidas opcionales clicables, iconos por comida y actividad, preselecciones de actividad física, resumen mensual y barra de periodos de evolución.
 
 Pendiente para cerrar el MVP:

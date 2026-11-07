@@ -61,6 +61,7 @@ type User = {
   username: string;
   email: string;
   admin: boolean;
+  passwordManaged: boolean;
   settings: Settings;
 };
 type Privacy = {
@@ -2096,6 +2097,89 @@ function Evolution({
     </>
   );
 }
+function PasswordChange({ managed }: { managed: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  return (
+    <section className="card">
+      <h3>Cambiar contraseña</h3>
+      {managed ? (
+        <p>
+          La contraseña de buffon se configura con BUFFON_ADMIN_PASSWORD en
+          Vercel.
+        </p>
+      ) : (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const data = new FormData(form);
+            setError("");
+            setNotice("");
+            if (data.get("newPassword") !== data.get("repeatPassword")) {
+              setError("Las contraseñas nuevas no coinciden.");
+              return;
+            }
+            setBusy(true);
+            try {
+              await api("password", "PUT", {
+                currentPassword: data.get("currentPassword"),
+                newPassword: data.get("newPassword"),
+              });
+              form.reset();
+              setNotice(
+                "Contraseña actualizada. Se han cerrado las demás sesiones y anulado los enlaces de recuperación anteriores.",
+              );
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label>
+            Contraseña anterior
+            <input
+              type="password"
+              name="currentPassword"
+              autoComplete="current-password"
+              required
+              maxLength={72}
+            />
+          </label>
+          <label>
+            Nueva contraseña
+            <input
+              type="password"
+              name="newPassword"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              maxLength={72}
+            />
+          </label>
+          <label>
+            Repetir nueva contraseña
+            <input
+              type="password"
+              name="repeatPassword"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              maxLength={72}
+            />
+          </label>
+          <ErrorText message={error} />
+          {notice && <p role="status">{notice}</p>}
+          <button className="primary" disabled={busy}>
+            Actualizar contraseña
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
 function Options({
   user,
   onSave,
@@ -2303,6 +2387,7 @@ function Options({
         <section className="card privacy-card">
           <PrivacyText privacy={privacy} />
         </section>
+        <PasswordChange managed={user.passwordManaged} />
         <section className="card danger-zone">
           <h3>Eliminar mi cuenta</h3>
           <p>
@@ -2443,7 +2528,13 @@ function Admin() {
                       <div className="admin-actions">
                         {(u.role === "admin"
                           ? ["inspect"]
-                          : ["inspect", "ban", "unban", "delete"]
+                          : [
+                              "inspect",
+                              "ban",
+                              "unban",
+                              "reset-password",
+                              "delete",
+                            ]
                         ).map((a) => (
                           <button
                             className="secondary"
@@ -2461,6 +2552,7 @@ function Admin() {
                                 ban: "Bloquear",
                                 unban: "Desbloquear",
                                 delete: "Eliminar",
+                                "reset-password": "Resetear contraseña",
                               }[a]
                             }
                           </button>
@@ -2482,6 +2574,7 @@ function Admin() {
                 ban: "Bloquear cuenta",
                 unban: "Desbloquear cuenta",
                 delete: "Eliminar cuenta",
+                "reset-password": "Restablecer contraseña",
               }[action]
             }{" "}
             · {target.username}
@@ -2490,6 +2583,13 @@ function Admin() {
             onSubmit={async (e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              if (
+                action === "reset-password" &&
+                f.get("newPassword") !== f.get("repeatPassword")
+              ) {
+                setError("Las contraseñas nuevas no coinciden.");
+                return;
+              }
               if (
                 action === "delete" &&
                 !confirm(
@@ -2506,6 +2606,9 @@ function Admin() {
                   action,
                   reason: f.get("reason"),
                   until: until ? new Date(String(until)).toISOString() : null,
+                  ...(action === "reset-password"
+                    ? { newPassword: f.get("newPassword") }
+                    : {}),
                 });
                 if (action === "inspect") setInspection(result);
                 else setTarget(null);
@@ -2527,6 +2630,36 @@ function Admin() {
                 rows={2}
               />
             </label>
+            {action === "reset-password" && (
+              <>
+                <p>
+                  Se cerrarán las sesiones del usuario y se anularán sus enlaces
+                  de recuperación. Deberás comunicarle la nueva contraseña.
+                </p>
+                <label>
+                  Nueva contraseña del usuario
+                  <input
+                    type="password"
+                    name="newPassword"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                  />
+                </label>
+                <label>
+                  Repetir contraseña del usuario
+                  <input
+                    type="password"
+                    name="repeatPassword"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                  />
+                </label>
+              </>
+            )}
             {action === "ban" && (
               <label>
                 Fin del bloqueo (vacío = indefinido)

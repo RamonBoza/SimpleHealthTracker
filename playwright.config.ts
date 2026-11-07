@@ -18,6 +18,7 @@ export default defineConfig({
       SMTP_HOST: "127.0.0.1",
       SMTP_PORT: "2525",
       SMTP_FROM: "test@example.com",
+      BUFFON_ADMIN_PASSWORD: "SoloPruebasBuffon2026!",
     },
     timeout: 120000,
   },
