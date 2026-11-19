@@ -56,6 +56,15 @@ import {
   evolutionMetrics,
   meals,
 } from "@/lib/model";
+import {
+  activityKind,
+  paceSeconds,
+  formatPace,
+  formatDuration,
+  activityPeriod,
+  activityTotals,
+  type ActivityMeasurement,
+} from "@/lib/activity-metrics";
 type User = {
   id: string;
   username: string;
@@ -91,7 +100,7 @@ function ActivityIcon({ name }: { name: string }) {
       ? Bike
       : /escala/.test(text)
         ? Mountain
-        : /camina|walk|corr/.test(text)
+        : /camina|andar|walk|paseo|corr/.test(text)
           ? Footprints
           : Activity;
   return <Icon size={18} aria-hidden="true" />;
@@ -532,6 +541,86 @@ function TriState({
     </div>
   );
 }
+function ActivityMeasurements({
+  name,
+  value,
+  onChange,
+}: {
+  name: string;
+  value: ActivityMeasurement;
+  onChange: (value: ActivityMeasurement) => void;
+}) {
+  const kind = activityKind(name)!;
+  const time = value.durationSeconds;
+  const parts =
+    time === null
+      ? [null, null, null]
+      : [Math.floor(time / 3600), Math.floor((time % 3600) / 60), time % 60];
+  function changeTime(index: number, v: number | null) {
+    if (
+      v !== null &&
+      (!Number.isInteger(v) || v < 0 || v > (index === 0 ? 24 : 59))
+    )
+      return;
+    const next = [...parts];
+    next[index] = v;
+    const seconds = next.every((p) => p === null)
+      ? null
+      : (next[0] ?? 0) * 3600 + (next[1] ?? 0) * 60 + (next[2] ?? 0);
+    if (seconds !== null && seconds > 86400) return;
+    onChange({ ...value, durationSeconds: seconds });
+  }
+  return (
+    <fieldset className="activity-measurements">
+      <legend>
+        <ActivityIcon name={name} /> {name}
+      </legend>
+      <p className="hint">
+        Distancia y duración opcionales. El ritmo se calcula al introducir
+        ambas.
+      </p>
+      <NumberField
+        label={`Metros · ${name}`}
+        value={value.distanceMeters}
+        onChange={(v) => onChange({ ...value, distanceMeters: v })}
+        max={1000000}
+        step={1}
+        suffix="m"
+      />
+      <div className="activity-time">
+        {["Horas", "Minutos", "Segundos"].map((label, index) => (
+          <NumberField
+            key={label}
+            label={`${label} · ${name}`}
+            value={parts[index]}
+            onChange={(v) => changeTime(index, v)}
+            max={index === 0 ? 24 : 59}
+            step={1}
+            suffix={index === 0 ? "h" : index === 1 ? "min" : "s"}
+          />
+        ))}
+      </div>
+      <p className="activity-pace" aria-live="polite">
+        Ritmo:{" "}
+        <strong>
+          {formatPace(
+            paceSeconds(value.distanceMeters, value.durationSeconds, kind),
+            kind,
+          )}
+        </strong>
+      </p>
+      <button
+        type="button"
+        className="text-button"
+        onClick={() =>
+          onChange({ distanceMeters: null, durationSeconds: null })
+        }
+      >
+        Quitar mediciones de {name}
+      </button>
+    </fieldset>
+  );
+}
 function Diary({
   date,
   days,
@@ -596,6 +685,27 @@ function Diary({
   const activityOptions = [
     ...new Set(history.flatMap(([, d]) => d.activities)),
   ];
+  function updateActivities(activities: string[]) {
+    version.current++;
+    setDraft((d) => ({
+      ...d,
+      activities,
+      activityDetails: Object.fromEntries(
+        Object.entries(d.activityDetails ?? {}).filter(([name]) =>
+          activities.includes(name),
+        ),
+      ),
+    }));
+    setDirty(true);
+  }
+  function updateActivityDetail(name: string, detail: ActivityMeasurement) {
+    version.current++;
+    setDraft((d) => ({
+      ...d,
+      activityDetails: { ...d.activityDetails, [name]: detail },
+    }));
+    setDirty(true);
+  }
   async function save(e?: React.FormEvent, automatic = false) {
     e?.preventDefault();
     if (saving.current) return;
@@ -965,7 +1075,7 @@ function Diary({
                 activity.trim() &&
                 !draft.activities.includes(activity.trim())
               ) {
-                update("activities", [...draft.activities, activity.trim()]);
+                updateActivities([...draft.activities, activity.trim()]);
                 setActivity("");
               }
             }}
@@ -982,8 +1092,7 @@ function Diary({
                 type="button"
                 aria-label={"Quitar " + a}
                 onClick={() =>
-                  update(
-                    "activities",
+                  updateActivities(
                     draft.activities.filter((_, i) => i !== index),
                   )
                 }
@@ -1004,8 +1113,7 @@ function Diary({
               key={name}
               aria-pressed={draft.activities.includes(name)}
               onClick={() =>
-                update(
-                  "activities",
+                updateActivities(
                   draft.activities.includes(name)
                     ? draft.activities.filter((a) => a !== name)
                     : [...draft.activities, name],
@@ -1017,6 +1125,21 @@ function Diary({
             </button>
           ))}
         </div>
+        {draft.activities
+          .filter((name) => activityKind(name))
+          .map((name) => (
+            <ActivityMeasurements
+              key={name}
+              name={name}
+              value={
+                draft.activityDetails?.[name] ?? {
+                  distanceMeters: null,
+                  durationSeconds: null,
+                }
+              }
+              onChange={(v) => updateActivityDetail(name, v)}
+            />
+          ))}
         <NumberField
           label="Pasos"
           value={draft.steps}
@@ -1808,6 +1931,102 @@ function Calendar({
     </section>
   );
 }
+function ActivityProgress({ days }: { days: Record<string, Day> }) {
+  const [anchor, setAnchor] = useState(localDate());
+  const [period, setPeriod] = useState<"week" | "month">("week");
+  const range = activityPeriod(anchor, period);
+  return (
+    <section
+      className="card activity-progress"
+      aria-label="Distancias y tiempos de actividad"
+    >
+      <h2>Caminar y nadar</h2>
+      <div className="activity-progress-controls">
+        <label>
+          Fecha de referencia de actividad
+          <input
+            type="date"
+            value={anchor}
+            onChange={(e) => {
+              if (e.target.value) setAnchor(e.target.value);
+            }}
+          />
+        </label>
+        <div
+          className="preset-bar"
+          role="group"
+          aria-label="Periodo de actividad"
+        >
+          {(
+            [
+              ["week", "Semana"],
+              ["month", "Mes"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              type="button"
+              key={value}
+              aria-pressed={period === value}
+              onClick={() => setPeriod(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="hint">
+        {dateLabel(range.start)} – {dateLabel(range.end)}
+        {period === "week" ? " · De lunes a domingo" : ""}
+      </p>
+      <div className="activity-stats-grid">
+        {(["walking", "swimming"] as const).map((kind) => {
+          const totals = activityTotals(days, kind, range.start, range.end);
+          const name = kind === "walking" ? "Caminar" : "Natación";
+          return (
+            <section
+              className="activity-stat"
+              key={kind}
+              aria-label={`Resumen de ${name}`}
+            >
+              <h3>
+                <ActivityIcon name={name} />
+                {name}
+              </h3>
+              <dl>
+                <div>
+                  <dt>Distancia total</dt>
+                  <dd>
+                    {totals.distanceMeters === null
+                      ? "Sin distancia"
+                      : totals.distanceMeters >= 1000 && kind === "walking"
+                        ? `${(totals.distanceMeters / 1000).toLocaleString("es-ES", { maximumFractionDigits: 3 })} km`
+                        : `${totals.distanceMeters.toLocaleString("es-ES")} m`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Tiempo total</dt>
+                  <dd>{formatDuration(totals.durationSeconds)}</dd>
+                </div>
+                <div>
+                  <dt>Ritmo medio</dt>
+                  <dd>{formatPace(totals.pace, kind)}</dd>
+                </div>
+              </dl>
+              <p className="hint">
+                {totals.sessions} registros · {totals.distances} con distancia ·{" "}
+                {totals.durations} con duración
+              </p>
+              <p className="hint">
+                El ritmo usa solo los {totals.pairedSessions} registros con
+                distancia y duración positivas.
+              </p>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 function Evolution({
   days,
   settings,
@@ -2070,6 +2289,7 @@ function Evolution({
             );
           })}
       </div>
+      <ActivityProgress days={days} />
       <section className="reference-note">
         <Settings2 size={22} />
         <div>

@@ -14,6 +14,8 @@
 
 ## Decisiones de implementación
 
+Extensión de actividad del 19 de noviembre: `activityDetails` añade distancia en metros y duración en segundos a las actividades existentes, sin renombrarlas. El campo tiene valor vacío por defecto en los registros históricos. La API normaliza los días al leerlos y valida que las mediciones correspondan a una actividad soportada y presente. Los pasos diarios siguen siendo un dato independiente y no se convierten en distancia. No se presuponen distancias o duraciones para los registros antiguos.
+
 El diario guarda automáticamente tras una pausa de edición, muestra el estado confirmado por el servidor y permite reintentar errores. Al añadir una comida o actividad se guarda sin un segundo paso de confirmación. Las entradas aún no añadidas permanecen en el formulario; abandonar cambios pendientes pide confirmación. Durante una petición de guardado se evita cambiar de vista o fecha. El registro de fuerza es un nombre único por día; otras actividades son varios nombres, con sugerencias recientes privadas por usuario. Comidas y notas se editan dentro del día. Las fechas se seleccionan manualmente sin importación ni edición masiva.
 
 Los cuatro indicadores y rangos se guardan por cuenta. Las gráficas respetan las fechas de las mediciones y muestran la franja de referencia. No generan interpretaciones ni proyecciones. Un indicador oculto conserva datos. Oficina tiene objetivo editable; Boza recibe ocho días y otras cuentas empiezan sin objetivo.

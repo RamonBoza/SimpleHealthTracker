@@ -273,7 +273,9 @@ async function handle(req: NextRequest) {
       "SELECT date,data FROM days WHERE user_id=? ORDER BY date",
       [user.id],
     );
-    return Object.fromEntries(rows.map((r) => [r.date, JSON.parse(r.data)]));
+    return Object.fromEntries(
+      rows.map((r) => [r.date, daySchema.parse(JSON.parse(r.data))]),
+    );
   }
   if (op === "days" && path[1]) {
     const date = dateSchema.parse(path[1]);

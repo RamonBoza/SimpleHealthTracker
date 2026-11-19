@@ -55,6 +55,8 @@ Hábitos y objetivos, rutinas frecuentes, meditación y otras actividades a conc
 
 ## 6. Métricas e integraciones — propuesta posterior
 
+Entregado el 19 de noviembre: distancia en metros y duración opcionales para caminar/andar y natación. Ritmo automático en min/km y min/100 m; en Evolución, totales semanales (lunes–domingo) y mensuales con fecha de referencia. Se conservan los nombres y el histórico anteriores. El detalle de fuerza e integraciones sigue pendiente.
+
 Detalle opcional de natación (distancia, tiempo, ritmo) y de fuerza (ejercicios, series, repeticiones, cargas), e integraciones con relojes/básculas. Evitar convertir el registro básico en un formulario obligatorio extenso.
 
 ## 7. Análisis avanzado — propuesta posterior

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { activityKind } from "./activity-metrics";
 export const indicators = [
   { key: "weight", name: "Peso", unit: "kg", min: 82, max: 92, limit: 500 },
   { key: "fat", name: "Masa grasa", unit: "%", min: 11, max: 22, limit: 100 },
@@ -44,43 +45,69 @@ export const dateSchema = z
     const d = new Date(v + "T12:00:00Z");
     return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
   }, "Fecha inválida");
-export const daySchema = z.object({
-  meals: z
-    .array(
-      z.object({
-        id: z.string().uuid(),
-        type: z.enum([
-          "Desayuno",
-          "Media mañana",
-          "Comida",
-          "Merienda",
-          "Cena",
-          "Otra",
-        ]),
-        text: z.string().trim().max(1500),
-        color: z.enum(colors),
-      }),
-    )
-    .max(30),
-  strength: z.string().trim().max(100),
-  activities: z.array(z.string().trim().min(1).max(100)).max(30),
-  office: z.enum(["yes", "no", "unset"]),
-  steps: optionalNumber(200000).refine(
-    (v) => v === null || Number.isInteger(v),
-  ),
-  sleep: optionalNumber(24),
-  quality: optionalNumber(100).refine((v) => v === null || Number.isInteger(v)),
-  weight: optionalNumber(500),
-  fat: optionalNumber(100),
-  muscle: optionalNumber(100),
-  visceral: optionalNumber(100),
-  notes: z.string().trim().max(5000),
-});
+export const daySchema = z
+  .object({
+    meals: z
+      .array(
+        z.object({
+          id: z.string().uuid(),
+          type: z.enum([
+            "Desayuno",
+            "Media mañana",
+            "Comida",
+            "Merienda",
+            "Cena",
+            "Otra",
+          ]),
+          text: z.string().trim().max(1500),
+          color: z.enum(colors),
+        }),
+      )
+      .max(30),
+    strength: z.string().trim().max(100),
+    activities: z.array(z.string().trim().min(1).max(100)).max(30),
+    activityDetails: z
+      .record(
+        z.string().min(1).max(100),
+        z.object({
+          distanceMeters: optionalNumber(1000000),
+          durationSeconds: optionalNumber(86400).refine(
+            (v) => v === null || Number.isInteger(v),
+          ),
+        }),
+      )
+      .default({}),
+    office: z.enum(["yes", "no", "unset"]),
+    steps: optionalNumber(200000).refine(
+      (v) => v === null || Number.isInteger(v),
+    ),
+    sleep: optionalNumber(24),
+    quality: optionalNumber(100).refine(
+      (v) => v === null || Number.isInteger(v),
+    ),
+    weight: optionalNumber(500),
+    fat: optionalNumber(100),
+    muscle: optionalNumber(100),
+    visceral: optionalNumber(100),
+    notes: z.string().trim().max(5000),
+  })
+  .superRefine((day, ctx) => {
+    for (const name of Object.keys(day.activityDetails)) {
+      if (!day.activities.includes(name) || !activityKind(name))
+        ctx.addIssue({
+          code: "custom",
+          path: ["activityDetails", name],
+          message:
+            "Las mediciones deben pertenecer a una actividad de caminar o natación registrada.",
+        });
+    }
+  });
 export type Day = z.infer<typeof daySchema>;
 export const emptyDay = (): Day => ({
   meals: [],
   strength: "",
   activities: [],
+  activityDetails: {},
   office: "unset",
   steps: null,
   sleep: null,

@@ -3224,3 +3224,86 @@ progress::-webkit-progress-value {
     min-height: 155px;
   }
 }
+.activity-measurements {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #dfe7ee;
+  border-radius: 14px;
+  background: #f5f7ff;
+  min-width: 0;
+}
+.activity-measurements legend {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.activity-time {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.activity-time label {
+  min-width: 0;
+}
+.activity-pace {
+  color: #17553f;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.activity-progress {
+  margin-top: 20px;
+}
+.activity-progress-controls {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.activity-progress-controls > label {
+  max-width: 280px;
+}
+.activity-progress-controls .preset-bar {
+  margin: 10px 0;
+}
+.activity-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.activity-stat {
+  background: #f0f3ff;
+  padding: 18px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.activity-stat h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.activity-stat dl > div {
+  margin: 12px 0;
+}
+.activity-stat dt {
+  color: #627184;
+  font-size: 12px;
+}
+.activity-stat dd {
+  margin: 4px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #153e30;
+}
+@media (max-width: 600px) {
+  .activity-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .activity-time .input-suffix input {
+    padding-left: 8px;
+    padding-right: 24px;
+  }
+  .activity-time label {
+    font-size: 11px;
+  }
+}

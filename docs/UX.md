@@ -4,6 +4,8 @@ Referencia: ZIP `stitch_simplehealthtracker_mvp_ux.zip`, conservado extraído en
 
 ## Cambios incorporados
 
+- Actividad física (19 de noviembre): al seleccionar caminar/andar o natación se muestran metros y duración opcionales (horas, minutos y segundos), con ritmo calculado. En Evolución, «Caminar y nadar» permite consultar semana o mes, elegir una fecha de referencia y ver distancia, tiempo y ritmo medio separados por actividad. Los datos parciales se incluyen solo en el total correspondiente; el ritmo medio usa la suma de tiempo/distancia de los registros con ambas mediciones positivas. Quitar una actividad retira sus mediciones del día.
+
 - «Tu año» muestra dos mapas de lectura en paralelo: alimentación y pasos, con información encima y un selector de año compartido. Opciones permite fijar un objetivo diario de pasos por cuenta; empieza sin objetivo para cuentas nuevas y existentes. Verde significa estrictamente más pasos que el objetivo; amarillo incluye cantidades inferiores o iguales, y sin registro queda neutro (cero sí es un registro). Sin objetivo no se evalúan los días. Cambiarlo reevalúa el historial, sin guardar objetivos históricos por fecha.
 
 - Ajuste posterior: se retiran las líneas entre meses y el selector de año ocupa el ancho disponible en móvil. Se conservan las iniciales y la información lateral.
