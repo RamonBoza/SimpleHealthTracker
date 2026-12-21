@@ -675,7 +675,13 @@ function Diary({
   }, [busy, onSaving]);
   function update<K extends keyof Day>(key: K, value: Day[K]) {
     version.current++;
-    setDraft((d) => ({ ...d, [key]: value }));
+    setDraft((d) => ({
+      ...d,
+      [key]: value,
+      ...(key === "weight" && value === null
+        ? { nutritionistWeight: false }
+        : {}),
+    }));
     setDirty(true);
   }
   const history = Object.entries(days).sort(([a], [b]) => b.localeCompare(a));
@@ -1243,14 +1249,33 @@ function Diary({
         </div>
         <div className="measurement-fields">
           {indicators.map((i) => (
-            <NumberField
-              key={i.key}
-              label={i.name}
-              value={draft[i.key]}
-              onChange={(v) => update(i.key, v)}
-              max={i.limit}
-              suffix={i.unit}
-            />
+            <div className="measurement-item" key={i.key}>
+              <NumberField
+                label={i.name}
+                value={draft[i.key]}
+                onChange={(v) => update(i.key, v)}
+                max={i.limit}
+                suffix={i.unit}
+              />
+              {i.key === "weight" && (
+                <>
+                  <label className="checkbox-label nutritionist-weight">
+                    <input
+                      type="checkbox"
+                      checked={draft.nutritionistWeight ?? false}
+                      disabled={draft.weight === null}
+                      onChange={(e) =>
+                        update("nutritionistWeight", e.target.checked)
+                      }
+                    />
+                    Medición de la nutricionista
+                  </label>
+                  <p className="hint">
+                    Solo los pesos marcados aparecen en la gráfica de consulta.
+                  </p>
+                </>
+              )}
+            </div>
           ))}
         </div>
       </section>
@@ -2039,11 +2064,50 @@ function Evolution({
   onOptions: () => void;
 }) {
   const [period, setPeriod] = useState("all");
+  const [evolutionView, setEvolutionView] = useState<"nutritionist" | "daily">(
+    "nutritionist",
+  );
+  const metrics = evolutionMetrics.filter(
+    (i) =>
+      (evolutionView === "nutritionist"
+        ? "min" in i
+        : i.key === "weight" || !("min" in i)) &&
+      ("min" in i
+        ? settings.ranges[i.key].visible
+        : settings.chartVisibility[i.key]),
+  );
   const cutoff = new Date();
   if (period !== "all") cutoff.setMonth(cutoff.getMonth() - Number(period));
   const all = Object.entries(days).sort(([a], [b]) => a.localeCompare(b));
   return (
     <>
+      <div className="preset-bar" role="group" aria-label="Vista de evolución">
+        {(
+          [
+            ["nutritionist", "Nutricionista"],
+            ["daily", "Registro diario"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            type="button"
+            key={value}
+            aria-pressed={evolutionView === value}
+            onClick={() => setEvolutionView(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <h2>
+        {evolutionView === "nutritionist"
+          ? "Mediciones de la nutricionista"
+          : "Evolución del registro diario"}
+      </h2>
+      <p className="hint">
+        {evolutionView === "nutritionist"
+          ? "El peso incluye solo las mediciones marcadas en el diario. Grasa, músculo y grasa visceral conservan todos sus registros."
+          : "Todos tus pesajes, pasos y datos de sueño, incluidos los días sin consulta."}
+      </p>
       <div className="view-toolbar">
         <p className="muted">Observa el camino, no solo el último número.</p>
         <div
@@ -2070,226 +2134,221 @@ function Evolution({
         </div>
       </div>
       <div className="charts-grid">
-        {evolutionMetrics
-          .filter((i) =>
-            "min" in i
-              ? settings.ranges[i.key].visible
-              : settings.chartVisibility[i.key],
-          )
-          .map((i) => {
-            const range = "min" in i ? settings.ranges[i.key] : null;
-            const values = all
-              .filter(
-                ([d, v]) =>
-                  v[i.key] !== null &&
-                  (period === "all" || d >= localDate(cutoff)),
-              )
-              .map(([date, d]) => ({
-                date,
-                time: new Date(date + "T12:00:00Z").getTime(),
-                value: d[i.key] as number,
-              }));
-            const latest = values.at(-1);
-            const showYear =
-              values.length > 1 &&
-              values[0].date.slice(0, 4) !== latest?.date.slice(0, 4);
-            const within =
-              latest &&
-              range &&
-              latest.value >= range.min &&
-              latest.value <= range.max;
-            const low = Math.min(
-              range?.min ?? values[0]?.value ?? 0,
-              ...values.map((v) => v.value),
-            );
-            const high = Math.max(
-              range?.max ?? values[0]?.value ?? 0,
-              ...values.map((v) => v.value),
-            );
-            const margin = Math.max((high - low) * 0.2, 1);
-            const formatValue = (value: number) =>
-              i.key === "sleep"
-                ? `${Math.floor(Math.round(value * 60) / 60)} h ${Math.round(value * 60) % 60} min`
-                : value.toLocaleString("es-ES", { maximumFractionDigits: 2 });
-            return (
-              <section
-                aria-label={`Evolución de ${i.name}`}
-                className={
-                  "card chart-card " +
-                  (i.key === "weight" ? "featured-chart" : "")
-                }
-                key={i.key}
-              >
-                <div className="chart-heading">
-                  <div>
-                    <span className="eyebrow">{i.name}</span>
-                    <h2>
-                      {latest ? formatValue(latest.value) : "—"}{" "}
-                      <small>{i.key === "sleep" ? "" : i.unit}</small>
-                    </h2>
-                    <small>
-                      {latest
-                        ? shortDate(latest.date)
-                        : "Todavía sin mediciones"}
-                    </small>
-                  </div>
-                  <span
-                    className={
-                      "badge " +
-                      (latest && range
-                        ? within
-                          ? "green"
-                          : "yellow"
-                        : "neutral")
-                    }
-                  >
-                    {latest && range
-                      ? within
-                        ? "En rango"
-                        : "Fuera de rango"
-                      : latest
-                        ? "Último registro"
-                        : "Sin datos"}
-                  </span>
+        {metrics.map((i) => {
+          const range = "min" in i ? settings.ranges[i.key] : null;
+          const values = all
+            .filter(
+              ([d, v]) =>
+                v[i.key] !== null &&
+                (i.key !== "weight" ||
+                  evolutionView === "daily" ||
+                  v.nutritionistWeight === true) &&
+                (period === "all" || d >= localDate(cutoff)),
+            )
+            .map(([date, d]) => ({
+              date,
+              time: new Date(date + "T12:00:00Z").getTime(),
+              value: d[i.key] as number,
+            }));
+          const latest = values.at(-1);
+          const showYear =
+            values.length > 1 &&
+            values[0].date.slice(0, 4) !== latest?.date.slice(0, 4);
+          const within =
+            latest &&
+            range &&
+            latest.value >= range.min &&
+            latest.value <= range.max;
+          const low = Math.min(
+            range?.min ?? values[0]?.value ?? 0,
+            ...values.map((v) => v.value),
+          );
+          const high = Math.max(
+            range?.max ?? values[0]?.value ?? 0,
+            ...values.map((v) => v.value),
+          );
+          const margin = Math.max((high - low) * 0.2, 1);
+          const formatValue = (value: number) =>
+            i.key === "sleep"
+              ? `${Math.floor(Math.round(value * 60) / 60)} h ${Math.round(value * 60) % 60} min`
+              : value.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+          return (
+            <section
+              aria-label={`Evolución de ${i.name}`}
+              className={
+                "card chart-card " +
+                (i.key === "weight" ? "featured-chart" : "")
+              }
+              key={i.key}
+            >
+              <div className="chart-heading">
+                <div>
+                  <span className="eyebrow">{i.name}</span>
+                  <h2>
+                    {latest ? formatValue(latest.value) : "—"}{" "}
+                    <small>{i.key === "sleep" ? "" : i.unit}</small>
+                  </h2>
+                  <small>
+                    {latest ? shortDate(latest.date) : "Todavía sin mediciones"}
+                  </small>
                 </div>
-                {range && (
-                  <p className="range-label">
-                    Rango de referencia: {range.min}–{range.max} {i.unit}
+                <span
+                  className={
+                    "badge " +
+                    (latest && range
+                      ? within
+                        ? "green"
+                        : "yellow"
+                      : "neutral")
+                  }
+                >
+                  {latest && range
+                    ? within
+                      ? "En rango"
+                      : "Fuera de rango"
+                    : latest
+                      ? "Último registro"
+                      : "Sin datos"}
+                </span>
+              </div>
+              {range && (
+                <p className="range-label">
+                  Rango de referencia: {range.min}–{range.max} {i.unit}
+                </p>
+              )}
+              {values.length ? (
+                <div className="chart-container">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                      data={values}
+                      margin={{ top: 12, right: 16, bottom: 8, left: 0 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 5"
+                        vertical={false}
+                        stroke="#e7ece9"
+                      />
+                      <XAxis
+                        dataKey="time"
+                        type="number"
+                        domain={["dataMin", "dataMax"]}
+                        ticks={[...new Set(values.map((value) => value.time))]}
+                        tickFormatter={(v) =>
+                          showYear
+                            ? new Date(v).toLocaleDateString("es-ES", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                                timeZone: "UTC",
+                              })
+                            : shortDate(new Date(v).toISOString().slice(0, 10))
+                        }
+                        tick={{ fontSize: 11 }}
+                        minTickGap={35}
+                      />
+                      <YAxis
+                        allowDecimals={i.key !== "steps" && i.key !== "quality"}
+                        domain={[
+                          Math.max(0, low - margin),
+                          Math.min(i.limit, high + margin),
+                        ]}
+                        width={38}
+                        tickFormatter={(v) =>
+                          i.key === "sleep"
+                            ? `${Math.floor(Math.round(Number(v) * 60) / 60)}:${String(Math.round(Number(v) * 60) % 60).padStart(2, "0")}`
+                            : Number(v).toLocaleString("es-ES", {
+                                maximumFractionDigits: 1,
+                              })
+                        }
+                        tick={{ fontSize: 11 }}
+                      />
+                      <Tooltip
+                        labelFormatter={(v) =>
+                          dateLabel(
+                            new Date(Number(v)).toISOString().slice(0, 10),
+                          )
+                        }
+                        formatter={(v) => [
+                          `${formatValue(Number(v))}${i.key === "sleep" ? "" : " " + i.unit}`,
+                          i.name,
+                        ]}
+                      />
+                      {range && (
+                        <>
+                          <ReferenceArea
+                            y1={range.min}
+                            y2={range.max}
+                            fill="#cbe8d8"
+                            fillOpacity={0.5}
+                            strokeOpacity={0}
+                          />
+                          <ReferenceLine
+                            y={range.min}
+                            stroke="#a5d0b9"
+                            strokeDasharray="3 4"
+                            label={{
+                              value: `Mín. ${range.min} ${i.unit}`,
+                              position: "insideTopLeft",
+                              fill: "#1b4332",
+                              fontSize: 10,
+                            }}
+                          />
+                          <ReferenceLine
+                            y={range.max}
+                            stroke="#a5d0b9"
+                            strokeDasharray="3 4"
+                            label={{
+                              value: `Máx. ${range.max} ${i.unit}`,
+                              position: "insideBottomLeft",
+                              fill: "#1b4332",
+                              fontSize: 10,
+                            }}
+                          />
+                        </>
+                      )}
+                      <Line
+                        dataKey="value"
+                        type="linear"
+                        stroke="#267360"
+                        strokeWidth={2.5}
+                        dot={{
+                          r: 4,
+                          fill: "#267360",
+                          stroke: "#fff",
+                          strokeWidth: 2,
+                        }}
+                        activeDot={{ r: 6 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="chart-empty">
+                  <ChartNoAxesCombined size={30} />
+                  <p>
+                    {i.key === "weight" && evolutionView === "nutritionist" ? (
+                      "Marca un peso como «Medición de la nutricionista» en el diario para verlo en esta gráfica."
+                    ) : (
+                      <>
+                        Añade una medición en el diario
+                        <br />
+                        para empezar a ver tu evolución.
+                      </>
+                    )}
                   </p>
-                )}
-                {values.length ? (
-                  <div className="chart-container">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart
-                        data={values}
-                        margin={{ top: 12, right: 16, bottom: 8, left: 0 }}
-                      >
-                        <CartesianGrid
-                          strokeDasharray="3 5"
-                          vertical={false}
-                          stroke="#e7ece9"
-                        />
-                        <XAxis
-                          dataKey="time"
-                          type="number"
-                          domain={["dataMin", "dataMax"]}
-                          ticks={[
-                            ...new Set(values.map((value) => value.time)),
-                          ]}
-                          tickFormatter={(v) =>
-                            showYear
-                              ? new Date(v).toLocaleDateString("es-ES", {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric",
-                                  timeZone: "UTC",
-                                })
-                              : shortDate(
-                                  new Date(v).toISOString().slice(0, 10),
-                                )
-                          }
-                          tick={{ fontSize: 11 }}
-                          minTickGap={35}
-                        />
-                        <YAxis
-                          allowDecimals={
-                            i.key !== "steps" && i.key !== "quality"
-                          }
-                          domain={[
-                            Math.max(0, low - margin),
-                            Math.min(i.limit, high + margin),
-                          ]}
-                          width={38}
-                          tickFormatter={(v) =>
-                            i.key === "sleep"
-                              ? `${Math.floor(Math.round(Number(v) * 60) / 60)}:${String(Math.round(Number(v) * 60) % 60).padStart(2, "0")}`
-                              : Number(v).toLocaleString("es-ES", {
-                                  maximumFractionDigits: 1,
-                                })
-                          }
-                          tick={{ fontSize: 11 }}
-                        />
-                        <Tooltip
-                          labelFormatter={(v) =>
-                            dateLabel(
-                              new Date(Number(v)).toISOString().slice(0, 10),
-                            )
-                          }
-                          formatter={(v) => [
-                            `${formatValue(Number(v))}${i.key === "sleep" ? "" : " " + i.unit}`,
-                            i.name,
-                          ]}
-                        />
-                        {range && (
-                          <>
-                            <ReferenceArea
-                              y1={range.min}
-                              y2={range.max}
-                              fill="#cbe8d8"
-                              fillOpacity={0.5}
-                              strokeOpacity={0}
-                            />
-                            <ReferenceLine
-                              y={range.min}
-                              stroke="#a5d0b9"
-                              strokeDasharray="3 4"
-                              label={{
-                                value: `Mín. ${range.min} ${i.unit}`,
-                                position: "insideTopLeft",
-                                fill: "#1b4332",
-                                fontSize: 10,
-                              }}
-                            />
-                            <ReferenceLine
-                              y={range.max}
-                              stroke="#a5d0b9"
-                              strokeDasharray="3 4"
-                              label={{
-                                value: `Máx. ${range.max} ${i.unit}`,
-                                position: "insideBottomLeft",
-                                fill: "#1b4332",
-                                fontSize: 10,
-                              }}
-                            />
-                          </>
-                        )}
-                        <Line
-                          dataKey="value"
-                          type="linear"
-                          stroke="#267360"
-                          strokeWidth={2.5}
-                          dot={{
-                            r: 4,
-                            fill: "#267360",
-                            stroke: "#fff",
-                            strokeWidth: 2,
-                          }}
-                          activeDot={{ r: 6 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <div className="chart-empty">
-                    <ChartNoAxesCombined size={30} />
-                    <p>
-                      Añade una medición en el diario
-                      <br />
-                      para empezar a ver tu evolución.
-                    </p>
-                  </div>
-                )}
-                {i.key === "weight" && (
-                  <button className="primary wide" onClick={onDiary}>
-                    <Plus size={18} />
-                    Registrar peso hoy
-                  </button>
-                )}
-              </section>
-            );
-          })}
+                </div>
+              )}
+              {i.key === "weight" && (
+                <button className="primary wide" onClick={onDiary}>
+                  <Plus size={18} />
+                  Registrar peso hoy
+                </button>
+              )}
+            </section>
+          );
+        })}
       </div>
-      <ActivityProgress days={days} />
+      {evolutionView === "daily" && <ActivityProgress days={days} />}
       <section className="reference-note">
         <Settings2 size={22} />
         <div>
@@ -2303,11 +2362,7 @@ function Evolution({
           </button>
         </div>
       </section>
-      {!evolutionMetrics.some((i) =>
-        "min" in i
-          ? settings.ranges[i.key].visible
-          : settings.chartVisibility[i.key],
-      ) && (
+      {!metrics.length && (
         <section className="card empty-small">
           <p>
             No tienes indicadores visibles. Puedes mostrarlos desde Opciones.

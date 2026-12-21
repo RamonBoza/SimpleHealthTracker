@@ -86,12 +86,20 @@ export const daySchema = z
       (v) => v === null || Number.isInteger(v),
     ),
     weight: optionalNumber(500),
+    nutritionistWeight: z.boolean().default(false),
     fat: optionalNumber(100),
     muscle: optionalNumber(100),
     visceral: optionalNumber(100),
     notes: z.string().trim().max(5000),
   })
   .superRefine((day, ctx) => {
+    if (day.nutritionistWeight && day.weight === null)
+      ctx.addIssue({
+        code: "custom",
+        path: ["nutritionistWeight"],
+        message:
+          "Introduce un peso antes de marcarlo como medición de la nutricionista.",
+      });
     for (const name of Object.keys(day.activityDetails)) {
       if (!day.activities.includes(name) || !activityKind(name))
         ctx.addIssue({
@@ -113,6 +121,7 @@ export const emptyDay = (): Day => ({
   sleep: null,
   quality: null,
   weight: null,
+  nutritionistWeight: false,
   fat: null,
   muscle: null,
   visceral: null,

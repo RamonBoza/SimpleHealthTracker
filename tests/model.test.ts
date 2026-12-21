@@ -75,6 +75,30 @@ test("valores opcionales, límites y fechas reales", () => {
   assert.equal(dateSchema.safeParse("2026-02-29").success, false);
   assert.equal(dateSchema.safeParse("2026-13-01").success, false);
 });
+test("peso de nutricionista opcional y compatible con el histórico", () => {
+  const { nutritionistWeight, ...legacy } = emptyDay();
+  assert.equal(
+    daySchema.parse({ ...legacy, weight: 100 }).nutritionistWeight,
+    false,
+  );
+  assert.equal(
+    daySchema.parse({ ...emptyDay(), weight: 100, nutritionistWeight: true })
+      .nutritionistWeight,
+    true,
+  );
+  assert.equal(
+    daySchema.safeParse({ ...emptyDay(), nutritionistWeight: true }).success,
+    false,
+  );
+  assert.equal(
+    daySchema.safeParse({
+      ...emptyDay(),
+      weight: 100,
+      nutritionistWeight: "true",
+    }).success,
+    false,
+  );
+});
 test("rangos propios editables y conteo mensual de oficina", () => {
   const settings = defaultSettings(true);
   assert.equal(settings.officeGoal, 8);

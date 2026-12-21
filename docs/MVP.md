@@ -44,6 +44,8 @@ La duración se introduce en horas y minutos separados (0–59 minutos). Introdu
 
 ### Indicadores y evolución
 
+Actualización del 21 de diciembre: se añade una marca opcional por día para incluir el peso en la gráfica de nutricionista. Evolución separa «Nutricionista» (peso marcado y los tres indicadores corporales) y «Registro diario» (todos los pesos, pasos, sueño y actividad). No se duplica el historial ni el valor del peso. Los registros anteriores quedan sin marcar y se pueden clasificar desde el diario; borrar el peso desactiva la marca. Esta decisión sustituye la exclusión original de muestras de consulta.
+
 Cuatro indicadores fijos, con último valor, estado dentro/fuera del rango y gráfica de evolución con la franja de referencia claramente visible:
 
 | Indicador | Unidad | Rango inicial |

@@ -1894,7 +1894,8 @@ textarea:focus {
 .measurement-fields {
   gap: 16px;
 }
-.measurement-fields > label {
+.measurement-fields > label,
+.measurement-fields > .measurement-item {
   padding: 12px;
   border-radius: 12px;
   background: #f0f3ff;
@@ -2349,7 +2350,8 @@ progress::-webkit-progress-value {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  .measurement-fields > label {
+  .measurement-fields > label,
+  .measurement-fields > .measurement-item {
     padding: 10px;
     font-size: 11px;
   }
@@ -3306,4 +3308,26 @@ progress::-webkit-progress-value {
   .activity-time label {
     font-size: 11px;
   }
+}
+.measurement-item {
+  min-width: 0;
+}
+.measurement-item > label {
+  width: 100%;
+}
+.measurement-item .nutritionist-weight {
+  margin: 8px 0 0;
+  font-size: 12px;
+  align-items: flex-start;
+}
+.measurement-item .nutritionist-weight input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-top: 2px;
+}
+.measurement-item > .hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
 }
