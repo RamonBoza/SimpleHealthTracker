@@ -150,16 +150,19 @@ test("diario, privacidad entre cuentas, recuperación, moderación y borrado", a
   });
   await page.getByRole("button", { name: "Evolución", exact: true }).click();
   const periods = page.getByRole("group", { name: "Periodo de evolución" });
-  await page
-    .getByRole("group", { name: "Vista de evolución" })
-    .getByRole("button", { name: "Registro diario", exact: true })
-    .click();
   await periods.getByRole("button", { name: "1 mes", exact: true }).click();
   await expect(
     periods.getByRole("button", { name: "1 mes", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await periods.getByRole("button", { name: "Todo", exact: true }).click();
-  await expect(page.getByText("Rango de referencia: 82–92 kg")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", {
+        name: "Métricas de la nutricionista",
+        exact: true,
+      })
+      .getByText("Rango de referencia: 82–92 kg"),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -200,10 +203,6 @@ test("diario, privacidad entre cuentas, recuperación, moderación y borrado", a
     .toBe(false);
   await page.reload();
   await page.getByRole("button", { name: "Evolución", exact: true }).click();
-  await page
-    .getByRole("group", { name: "Vista de evolución" })
-    .getByRole("button", { name: "Registro diario", exact: true })
-    .click();
   await expect(
     page.getByRole("region", { name: "Evolución de Pasos", exact: true }),
   ).toHaveCount(0);

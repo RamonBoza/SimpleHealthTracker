@@ -30,10 +30,6 @@ test("las etiquetas de fechas son únicas y conservan los intervalos reales", as
   }
   await page.goto("/");
   await page.getByRole("button", { name: "Evolución", exact: true }).click();
-  await page
-    .getByRole("group", { name: "Vista de evolución" })
-    .getByRole("button", { name: "Registro diario", exact: true })
-    .click();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     for (const name of ["Pasos", "Horas dormidas", "Calidad del sueño"]) {

@@ -4,6 +4,8 @@ Referencia: ZIP `stitch_simplehealthtracker_mvp_ux.zip`, conservado extraído en
 
 ## Cambios incorporados
 
+- Ajuste de Evolución: las métricas de nutricionista y las otras métricas son secciones visibles simultáneamente, una debajo de la otra, sin pestañas. «Peso de consulta» mantiene solo los pesos marcados; «Peso diario» muestra todos. Ambas secciones comparten el periodo y respetan las opciones de visibilidad.
+
 - Peso de consulta (21 de diciembre): casilla «Medición de la nutricionista» junto al peso, con autoguardado y posibilidad de marcar fechas pasadas. Evolución abre por defecto la vista «Nutricionista», con el peso filtrado a las mediciones marcadas y los otros tres indicadores corporales. «Registro diario» mantiene todos los pesos, pasos y sueño, además de los resúmenes deportivos. Las preferencias de visibilidad y los filtros temporales se conservan; no se clasifican automáticamente pesajes anteriores.
 
 - Actividad física (19 de noviembre): al seleccionar caminar/andar o natación se muestran metros y duración opcionales (horas, minutos y segundos), con ritmo calculado. En Evolución, «Caminar y nadar» permite consultar semana o mes, elegir una fecha de referencia y ver distancia, tiempo y ritmo medio separados por actividad. Los datos parciales se incluyen solo en el total correspondiente; el ritmo medio usa la suma de tiempo/distancia de los registros con ambas mediciones positivas. Quitar una actividad retira sus mediciones del día.

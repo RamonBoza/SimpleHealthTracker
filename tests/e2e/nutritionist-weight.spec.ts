@@ -60,26 +60,33 @@ test("peso de consulta: marcar, separar gráficas y conservar pesajes diarios", 
     .locator(".measurements")
     .screenshot({ path: "test-results/nutritionist-weight.png" });
   await page.getByRole("button", { name: "Evolución", exact: true }).click();
-  const views = page.getByRole("group", { name: "Vista de evolución" });
-  await expect(
-    views.getByRole("button", { name: "Nutricionista", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  const weight = page.getByRole("region", {
-    name: "Evolución de Peso",
+  const nutrition = page.getByRole("region", {
+    name: "Métricas de la nutricionista",
+    exact: true,
+  });
+  const other = page.getByRole("region", {
+    name: "Otras métricas",
+    exact: true,
+  });
+  await expect(nutrition).toBeVisible();
+  await expect(other).toBeVisible();
+  const weight = nutrition.getByRole("region", {
+    name: "Evolución de Peso de consulta",
     exact: true,
   });
   await expect(weight.getByRole("heading")).toHaveText("100 kg");
   await expect(
     page.getByRole("region", { name: "Evolución de Masa grasa", exact: true }),
   ).toContainText("25");
-  await views
-    .getByRole("button", { name: "Registro diario", exact: true })
-    .click();
-  await expect(weight.getByRole("heading")).toHaveText("95 kg");
-  await views
-    .getByRole("button", { name: "Nutricionista", exact: true })
-    .click();
+  await expect(
+    other
+      .getByRole("region", { name: "Evolución de Peso diario", exact: true })
+      .getByRole("heading"),
+  ).toHaveText("95 kg");
   await expect(weight.getByRole("heading")).toHaveText("100 kg");
+  await expect(
+    page.getByRole("group", { name: "Vista de evolución" }),
+  ).toHaveCount(0);
   const data = await (await page.request.get("/api/days")).json();
   expect(data["2026-12-21"].weight).toBe(95);
   expect(data["2026-12-21"].nutritionistWeight).toBe(false);

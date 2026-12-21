@@ -3331,3 +3331,18 @@ progress::-webkit-progress-value {
   font-size: 11px;
   line-height: 1.4;
 }
+.evolution-section {
+  margin: 24px 0 32px;
+}
+.evolution-section > h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+  color: #163e30;
+}
+.evolution-section > .hint {
+  margin-bottom: 16px;
+}
+.evolution-section + .evolution-section {
+  padding-top: 24px;
+  border-top: 1px solid #dfe7ee;
+}

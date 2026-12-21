@@ -80,10 +80,6 @@ test("caminar y natación: registro, persistencia, ritmo y totales semanales/men
     .getByRole("group", { name: "Natación", exact: true })
     .screenshot({ path: "test-results/swimming-measurements.png" });
   await page.getByRole("button", { name: "Evolución", exact: true }).click();
-  await page
-    .getByRole("group", { name: "Vista de evolución" })
-    .getByRole("button", { name: "Registro diario", exact: true })
-    .click();
   await page.getByLabel("Fecha de referencia de actividad").fill("2026-11-19");
   const walking = page.getByRole("region", {
     name: "Resumen de Caminar",
