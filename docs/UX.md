@@ -4,6 +4,8 @@ Referencia: ZIP `stitch_simplehealthtracker_mvp_ux.zip`, conservado extraído en
 
 ## Cambios incorporados
 
+- Navegación del diario fija al desplazar (24 de diciembre): flechas de día, selector de fecha y Hoy permanecen visibles; en móvil se sitúan bajo la cabecera. La tira semanal se desplaza normalmente para mantener compacta la barra. Cambiar de fecha conserva las protecciones de guardado y la posición de lectura al completar el mismo campo de varios días.
+
 - Ajuste de Evolución: las métricas de nutricionista y las otras métricas son secciones visibles simultáneamente, una debajo de la otra, sin pestañas. «Peso de consulta» mantiene solo los pesos marcados; «Peso diario» muestra todos. Ambas secciones comparten el periodo y respetan las opciones de visibilidad.
 
 - Peso de consulta (21 de diciembre): casilla «Medición de la nutricionista» junto al peso, con autoguardado y posibilidad de marcar fechas pasadas. Evolución abre por defecto la vista «Nutricionista», con el peso filtrado a las mediciones marcadas y los otros tres indicadores corporales. «Registro diario» mantiene todos los pesos, pasos y sueño, además de los resúmenes deportivos. Las preferencias de visibilidad y los filtros temporales se conservan; no se clasifican automáticamente pesajes anteriores.

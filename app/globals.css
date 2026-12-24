@@ -3346,3 +3346,38 @@ progress::-webkit-progress-value {
   padding-top: 24px;
   border-top: 1px solid #dfe7ee;
 }
+.diary-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 14;
+  padding: 10px 0;
+  background: #f9f9ff;
+  border-bottom: 1px solid #e7eeff;
+  box-shadow: 0 6px 12px #111c2d06;
+}
+.diary-grid input,
+.diary-grid select,
+.diary-grid textarea {
+  scroll-margin-top: 85px;
+  scroll-margin-bottom: 100px;
+}
+#food-log,
+#sleep-log,
+#measurements-log {
+  scroll-margin-top: 85px;
+}
+@media (max-width: 900px) {
+  .diary-toolbar {
+    top: 66px;
+  }
+  .diary-grid input,
+  .diary-grid select,
+  .diary-grid textarea {
+    scroll-margin-top: 150px;
+  }
+  #food-log,
+  #sleep-log,
+  #measurements-log {
+    scroll-margin-top: 150px;
+  }
+}
