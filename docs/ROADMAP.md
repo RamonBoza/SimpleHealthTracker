@@ -76,3 +76,5 @@ Terminar la revisión UX de las pantallas y validar el recorrido real del MVP an
 Se incorpora una sección independiente con objetivos semanales configurables por usuario para natación, alimentación, pasos, actividades del Diario (incluida calistenia) y sueño; también puede configurarse distancia caminada. Incluye resumen compartible PNG/texto y navegación por semanas de 2027. Fotos, rachas y cumplimiento global quedan pendientes. Reglas y alcance en [RETO_2027.md](RETO_2027.md).
 
 Ampliación de Reto 2027: cada objetivo muestra su evolución diaria en un mapa anual horizontal tipo GitHub, adaptado a móvil y con distinción entre ausencia, cero y días futuros.
+
+Simplificación posterior: se retira «Tu año» y se consolidan los mapas en Reto 2027. Se entregan metas personales de peso, masa grasa, masa muscular, grasa visceral y calidad del sueño, con límite inferior/superior y último registro del Diario. Se conserva el historial y la separación de las gráficas de nutricionista.

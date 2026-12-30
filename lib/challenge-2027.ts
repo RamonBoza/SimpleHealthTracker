@@ -1,6 +1,10 @@
 import { dailyColor, type Day } from "./model";
 import { activityKind, activityPeriod } from "./activity-metrics";
-import type { ChallengeGoal } from "./challenge-config";
+import {
+  isPointSource,
+  pointMetrics,
+  type ChallengeGoal,
+} from "./challenge-config";
 
 export const challengeStart = "2027-01-01";
 export const challengeEnd = "2027-12-31";
@@ -59,6 +63,33 @@ export function challengeGoalProgress(
   today: string,
 ) {
   const week = challengeWeek(anchor);
+  if (isPointSource(goal.source)) {
+    const cutoff = week.end < today ? week.end : today;
+    const samples = Object.entries(days)
+      .filter(
+        ([date, day]) =>
+          date >= challengeStart &&
+          date <= cutoff &&
+          challengeDayValue(goal, day) !== null,
+      )
+      .sort(([a], [b]) => a.localeCompare(b));
+    const last = samples.at(-1);
+    const value = last ? challengeDayValue(goal, last[1]) : null;
+    const first = samples[0] ? challengeDayValue(goal, samples[0][1]) : null;
+    return {
+      week,
+      daily: week.dates.map((date) => ({
+        date,
+        state: null as boolean | null,
+      })),
+      value,
+      knownDays: samples.filter(([date]) => date >= week.start).length,
+      valueDate: last?.[0] ?? null,
+      baseline: meaningfulBaseline(goal, first) ? first : null,
+      percent: value === null ? null : pointProgress(goal, value, first),
+      achieved: value !== null && pointAchieved(goal, value),
+    };
+  }
   let value = 0,
     knownDays = 0;
   const daily: { date: string; state: boolean | null }[] = [];
@@ -89,7 +120,25 @@ export function challengeGoalProgress(
     knownDays,
     percent: actual === null ? null : Math.round((actual / goal.target) * 100),
     achieved: actual !== null && actual >= goal.target,
+    valueDate: null,
+    baseline: null,
   };
+}
+
+export const pointAchieved = (goal: ChallengeGoal, value: number) =>
+  goal.comparison === "atMost" ? value <= goal.target : value >= goal.target;
+function meaningfulBaseline(goal: ChallengeGoal, first: number | null) {
+  return first !== null && !pointAchieved(goal, first);
+}
+function pointProgress(
+  goal: ChallengeGoal,
+  value: number,
+  first: number | null,
+) {
+  if (!meaningfulBaseline(goal, first))
+    return pointAchieved(goal, value) ? 100 : 0;
+  const distance = goal.target - first!;
+  return Math.max(0, Math.round(((value - first!) / distance) * 100));
 }
 
 /** A recorded zero differs from no measurement. Sleep is expressed in minutes. */
@@ -98,6 +147,7 @@ export function challengeDayValue(
   day?: Day,
 ): number | null {
   if (!day) return null;
+  if (isPointSource(goal.source)) return day[goal.source];
   switch (goal.source) {
     case "steps":
       return day.steps;
@@ -135,6 +185,18 @@ export function challengeYearMap(
   today: string,
 ) {
   const offset = (new Date(timestamp(challengeStart)).getUTCDay() + 6) % 7;
+  const firstDate = isPointSource(goal.source)
+    ? Object.keys(days)
+        .filter(
+          (date) =>
+            date >= challengeStart &&
+            date <= challengeEnd &&
+            date <= today &&
+            challengeDayValue(goal, days[date]) !== null,
+        )
+        .sort()[0]
+    : undefined;
+  const baseline = firstDate ? challengeDayValue(goal, days[firstDate]) : null;
   const cells = Array.from(
     { length: Math.ceil((offset + 365) / 7) * 7 },
     (_, index) => {
@@ -151,7 +213,12 @@ export function challengeYearMap(
         goal.source === "walkDistance"
           ? goal.target / 7
           : goal.target;
-      const ratio = value === null ? null : value / reference;
+      const ratio =
+        value === null
+          ? 0
+          : isPointSource(goal.source)
+            ? pointProgress(goal, value, baseline) / 100
+            : value / reference;
       const level =
         value === null
           ? 0
@@ -159,11 +226,11 @@ export function challengeYearMap(
             ? value > 0
               ? 4
               : 1
-            : ratio! >= 1
+            : ratio >= 1
               ? 4
-              : ratio! >= 0.5
+              : ratio >= 0.5
                 ? 3
-                : ratio! > 0
+                : ratio > 0
                   ? 2
                   : 1;
       const diet =
@@ -199,9 +266,15 @@ export function formatChallengeValue(
   value: number | null,
 ) {
   if (value === null) return "Sin datos";
+  if (isPointSource(goal.source))
+    return `${value.toLocaleString("es-ES", { maximumFractionDigits: 2 })} ${pointMetrics[goal.source].unit}`;
   if (goal.source === "sleepAverage") {
     const minutes = Math.round(value);
     return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
   }
   return `${value.toLocaleString("es-ES", { maximumFractionDigits: 1 })} ${goal.source === "steps" ? "pasos" : goal.source === "dietDays" || goal.source === "activityDays" ? (value === 1 ? "día" : "días") : "m"}`;
+}
+
+export function formatChallengeTarget(goal: ChallengeGoal) {
+  return `${formatChallengeValue(goal, goal.target)}${isPointSource(goal.source) ? (goal.comparison === "atMost" ? " o menos" : " o más") : ""}`;
 }

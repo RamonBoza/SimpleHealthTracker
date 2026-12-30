@@ -17,6 +17,7 @@ import {
   challengeWeek,
   challengeYearProgress,
   challengeYearMap,
+  formatChallengeTarget,
 } from "../lib/challenge-2027";
 import { challengeShareText } from "../lib/challenge-share";
 
@@ -177,4 +178,130 @@ test("reto: el mapa conserva los colores de dieta y las fuentes de actividad, su
   assert.equal(cell("swimDistance", "2027-01-04", 7000).level, 4);
   assert.equal(cell("swimDistance", "2027-01-05", 7000).value, null);
   assert.equal(cell("walkDistance", "2027-01-04", 10000).value, null);
+});
+
+const measurements: Record<string, Day> = {
+  "2026-12-01": { ...emptyDay(), weight: 150 },
+  "2027-01-04": {
+    ...emptyDay(),
+    weight: 110,
+    fat: 30,
+    muscle: 30,
+    visceral: 12,
+    quality: 60,
+  },
+  "2027-01-18": {
+    ...emptyDay(),
+    weight: 100,
+    fat: 25,
+    muscle: 33,
+    visceral: 9,
+    quality: 90,
+  },
+  "2027-02-15": { ...emptyDay(), weight: 89.8 },
+  "2027-05-01": { ...emptyDay(), weight: 80 },
+};
+test("reto: peso usa último registro, arrastra medición anterior y excluye futuro", () => {
+  const weight = goal("weight", 90);
+  const past = challengeGoalProgress(
+    weight,
+    measurements,
+    "2027-02-01",
+    "2027-02-20",
+  );
+  assert.equal(past.value, 100);
+  assert.equal(past.valueDate, "2027-01-18");
+  assert.equal(past.knownDays, 0);
+  assert.equal(past.baseline, 110);
+  assert.equal(past.percent, 50);
+  assert.equal(past.achieved, false);
+  const current = challengeGoalProgress(
+    weight,
+    measurements,
+    "2027-02-20",
+    "2027-02-20",
+  );
+  assert.equal(current.value, 89.8);
+  assert.equal(current.achieved, true);
+  assert.equal(current.percent, 101);
+  assert.equal(formatChallengeTarget(weight), "90 kg o menos");
+  assert.equal(
+    challengeGoalProgress(weight, measurements, "2027-01-01", "2027-02-20")
+      .value,
+    null,
+  );
+  assert.equal(
+    challengeGoalProgress(weight, measurements, "2027-02-20", "2026-12-31")
+      .value,
+    null,
+  );
+});
+test("reto: admite límites superiores/inferiores y decimales dentro de las métricas disponibles", () => {
+  assert.equal(
+    challengeSchema.safeParse({ enabled: true, goals: [goal("weight", 90.5)] })
+      .success,
+    true,
+  );
+  assert.equal(
+    challengeSchema.safeParse({ enabled: true, goals: [goal("weight", 501)] })
+      .success,
+    false,
+  );
+  assert.equal(
+    challengeSchema.safeParse({
+      enabled: true,
+      goals: [goal("quality", 100.1)],
+    }).success,
+    false,
+  );
+  const old = { ...goal("steps", 70000) } as Record<string, unknown>;
+  delete old.comparison;
+  assert.equal(
+    challengeSchema.parse({ enabled: true, goals: [old] }).goals[0].comparison,
+    "atLeast",
+  );
+  const grow = { ...goal("weight", 120), comparison: "atLeast" as const };
+  const result = challengeGoalProgress(
+    grow,
+    measurements,
+    "2027-01-04",
+    "2027-01-06",
+  );
+  assert.equal(result.achieved, false);
+  assert.equal(result.percent, 0);
+  for (const [source, target] of [
+    ["fat", 25],
+    ["muscle", 33],
+    ["visceral", 9],
+    ["quality", 80],
+  ] as const) {
+    const result = challengeGoalProgress(
+      goal(source, target),
+      measurements,
+      "2027-02-01",
+      "2027-02-20",
+    );
+    assert.equal(result.achieved, true, source);
+    assert.equal(result.valueDate, "2027-01-18", source);
+  }
+});
+test("reto: mapa de peso muestra acercamiento a la meta, huecos y objetivos ya alcanzados", () => {
+  const weight = goal("weight", 90);
+  const map = challengeYearMap(weight, measurements, "2027-02-20");
+  assert.equal(map.cells.find((cell) => cell.date === "2027-01-04")?.level, 1);
+  assert.equal(map.cells.find((cell) => cell.date === "2027-01-18")?.level, 3);
+  assert.equal(map.cells.find((cell) => cell.date === "2027-02-15")?.level, 4);
+  assert.equal(
+    map.cells.find((cell) => cell.date === "2027-02-16")?.value,
+    null,
+  );
+  assert.equal(map.recordedDays, 3);
+  const achieved = challengeGoalProgress(
+    goal("weight", 110),
+    measurements,
+    "2027-01-04",
+    "2027-01-06",
+  );
+  assert.equal(achieved.percent, 100);
+  assert.equal(achieved.baseline, null);
 });

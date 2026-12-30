@@ -49,7 +49,6 @@ import {
   IndicatorKey,
   emptyDay,
   dailyColor,
-  stepsGoalColor,
   localDate,
   officeCount,
   indicators,
@@ -1399,231 +1398,6 @@ function WeekStrip({
     </div>
   );
 }
-function FoodYear({
-  days,
-  year,
-  metric,
-  stepsGoal,
-}: {
-  days: Record<string, Day>;
-  year: number;
-  metric: "food" | "steps";
-  stepsGoal: number | null;
-}) {
-  const isFood = metric === "food";
-  const mapName = isFood ? "Alimentación" : "Pasos";
-  const colorFor = (date: string) =>
-    isFood
-      ? days[date]
-        ? dailyColor(days[date])
-        : null
-      : stepsGoalColor(days[date]?.steps, stepsGoal);
-  const labels = isFood
-    ? {
-        green: "Sigue la dieta",
-        yellow: "Parcial",
-        red: "Fuera de dieta",
-        unrecorded: "Sin comidas",
-      }
-    : {
-        green: "Objetivo superado",
-        yellow: "No superado",
-        red: "",
-        unrecorded:
-          stepsGoal === null ? "Sin evaluar" : "Sin pasos registrados",
-      };
-  const first = new Date(Date.UTC(year, 0, 1, 12));
-  const offset = (first.getUTCDay() + 6) % 7;
-  const count = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000;
-  const cells = Array.from(
-    { length: Math.ceil((offset + count) / 7) * 7 },
-    (_, index) => {
-      const dayIndex = index - offset;
-      return dayIndex < 0 || dayIndex >= count
-        ? null
-        : new Date(Date.UTC(year, 0, dayIndex + 1, 12))
-            .toISOString()
-            .slice(0, 10);
-    },
-  );
-  const totals = { green: 0, yellow: 0, red: 0, unrecorded: 0 };
-  cells.forEach((d) => {
-    if (d) totals[colorFor(d) ?? "unrecorded"]++;
-  });
-  return (
-    <section
-      className="food-year"
-      aria-label={isFood ? "Mapa anual de alimentación" : "Mapa anual de pasos"}
-    >
-      <div className="year-layout">
-        <aside
-          className="year-info"
-          aria-label={`Información del mapa anual de ${isFood ? "alimentación" : "pasos"}`}
-        >
-          <h3>{mapName}</h3>
-          {!isFood && (
-            <p className="hint">
-              {stepsGoal === null
-                ? "Configura tu objetivo diario en Opciones para colorear este mapa."
-                : `Más de ${stepsGoal.toLocaleString("es-ES")} pasos al día.`}
-            </p>
-          )}
-          <div
-            className="year-totals"
-            aria-label={`Resumen de ${isFood ? "alimentación" : "pasos"} del año`}
-          >
-            {(
-              [
-                ["green", "Sigue la dieta"],
-                ["yellow", "Parcial"],
-                ["red", "Fuera de dieta"],
-                ["unrecorded", "Sin comidas"],
-              ] as const
-            )
-              .filter(([key]) => isFood || key !== "red")
-              .map(([key]) => (
-                <span key={key}>
-                  <span className={"dot " + key} />
-                  <span className="year-stat">
-                    <strong>{totals[key]}</strong>
-                    <span>{labels[key]}</span>
-                  </span>
-                </span>
-              ))}
-          </div>
-        </aside>
-        <div className="year-heatmap" aria-label={`${mapName} de ${year}`}>
-          <div className="year-week year-week-heading">
-            <span aria-hidden="true" />
-            {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((name) => (
-              <span key={name}>{name}</span>
-            ))}
-          </div>
-          {Array.from({ length: cells.length / 7 }, (_, row) => {
-            const week = cells.slice(row * 7, row * 7 + 7);
-            const monthStart = week.find((d) => d?.endsWith("-01"));
-            return (
-              <div
-                className={"year-week" + (monthStart ? " month-start" : "")}
-                key={row}
-              >
-                <span
-                  className="year-month"
-                  title={
-                    monthStart
-                      ? new Date(monthStart + "T12:00:00Z").toLocaleDateString(
-                          "es-ES",
-                          { month: "long", timeZone: "UTC" },
-                        )
-                      : undefined
-                  }
-                >
-                  {monthStart
-                    ? new Date(monthStart + "T12:00:00Z")
-                        .toLocaleDateString("es-ES", {
-                          month: "long",
-                          timeZone: "UTC",
-                        })
-                        .slice(0, 1)
-                        .toUpperCase()
-                    : ""}
-                </span>
-                {week.map((d, index) => {
-                  if (!d) return <span key={index} className="year-blank" />;
-                  const color = colorFor(d);
-                  const future = d > localDate();
-                  const label = `${dateLabel(d)}: ${color ? labels[color] : future ? "Futuro, sin registro" : labels.unrecorded}${!isFood && days[d]?.steps != null ? ` · ${days[d].steps} pasos` : ""}`;
-                  return (
-                    <span
-                      role="img"
-                      key={d}
-                      className={`year-bit ${color ?? "unrecorded"}${future && !color ? " future" : ""}`}
-                      aria-label={label}
-                      title={label}
-                    >
-                      <span aria-hidden="true">
-                        {color === "green"
-                          ? "✓"
-                          : color === "yellow"
-                            ? "△"
-                            : color === "red"
-                              ? "×"
-                              : ""}
-                      </span>
-                    </span>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-function YearOverview({
-  days,
-  date,
-  stepsGoal,
-}: {
-  days: Record<string, Day>;
-  date: string;
-  stepsGoal: number | null;
-}) {
-  const [year, setYear] = useState(Number(date.slice(0, 4)));
-  return (
-    <section className="card calendar-card annual-card dual-year">
-      <div className="date-controls">
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Año anterior"
-          disabled={year <= 1900}
-          onClick={() => setYear(year - 1)}
-        >
-          <ChevronLeft size={20} />
-        </button>
-        <label className="year-picker">
-          Año
-          <input
-            type="number"
-            aria-label="Año del calendario"
-            min={1900}
-            max={2200}
-            value={year}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              if (Number.isInteger(value) && value >= 1900 && value <= 2200)
-                setYear(value);
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Año siguiente"
-          disabled={year >= 2200}
-          onClick={() => setYear(year + 1)}
-        >
-          <ChevronRight size={20} />
-        </button>
-      </div>
-      <p className="hint">
-        Una casilla por día, de lunes a domingo. Los días futuros sin registro
-        tienen borde discontinuo.
-      </p>
-      <div className="year-panels">
-        <FoodYear days={days} year={year} metric="food" stepsGoal={stepsGoal} />
-        <FoodYear
-          days={days}
-          year={year}
-          metric="steps"
-          stepsGoal={stepsGoal}
-        />
-      </div>
-    </section>
-  );
-}
 function Calendar({
   days,
   date,
@@ -2516,28 +2290,9 @@ function Options({
             required
           />
         </label>
-        <label>
-          Objetivo diario de pasos
-          <input
-            type="number"
-            min={1}
-            max={200000}
-            step={1}
-            value={settings.stepsGoal ?? ""}
-            placeholder="Sin objetivo"
-            onChange={(e) =>
-              setSettings({
-                ...settings,
-                stepsGoal:
-                  e.target.value === "" ? null : Number(e.target.value),
-              })
-            }
-          />
-          <small>
-            El mapa marca los días con más pasos que este objetivo. Cambiarlo
-            reevalúa todo el historial; vacío desactiva la comparación.
-          </small>
-        </label>
+        <p className="hint">
+          Configura tus metas personales y de pasos en Reto 2027.
+        </p>
         {indicators.map((i) => (
           <fieldset key={i.key}>
             <legend>
@@ -3149,7 +2904,6 @@ export default function Home() {
   const tabs = [
     { id: "diary", label: "Diario", icon: BookOpen },
     { id: "calendar", label: "Calendario", icon: CalendarDays },
-    { id: "year", label: "Tu año", icon: Heart },
     { id: "challenge", label: "Reto 2027", icon: Trophy },
     { id: "evolution", label: "Evolución", icon: ChartNoAxesCombined },
     { id: "options", label: "Opciones", icon: Settings2 },
@@ -3262,7 +3016,6 @@ export default function Home() {
                 {
                   diary: "Tu día, de un vistazo",
                   calendar: "Un mes de hábitos",
-                  year: "Tu año",
                   challenge: "Reto 2027",
                   evolution: "Tu evolución",
                   options: "A tu manera",
@@ -3275,15 +3028,13 @@ export default function Home() {
                 ? `Hola, ${user.username}. Registra lo que importa hoy.`
                 : view === "challenge"
                   ? "Tus objetivos conectados con tu Diario."
-                  : view === "year"
-                    ? "Tu alimentación y tus pasos de todo el año, de un vistazo."
-                    : view === "calendar"
-                      ? "Revisa tus comidas y vuelve a cualquier día."
-                      : view === "evolution"
-                        ? "Tus mediciones y los rangos que quieres alcanzar."
-                        : view === "options"
-                          ? "Tu cuenta, tus objetivos y tus referencias."
-                          : "Gestiona las cuentas con cuidado."}
+                  : view === "calendar"
+                    ? "Revisa tus comidas y vuelve a cualquier día."
+                    : view === "evolution"
+                      ? "Tus mediciones y los rangos que quieres alcanzar."
+                      : view === "options"
+                        ? "Tu cuenta, tus objetivos y tus referencias."
+                        : "Gestiona las cuentas con cuidado."}
             </p>
           </div>
           <span className="header-pill">
@@ -3402,13 +3153,6 @@ export default function Home() {
             days={days}
             date={date}
             onDate={(d) => navigate("diary", d)}
-          />
-        )}
-        {view === "year" && (
-          <YearOverview
-            days={days}
-            date={date}
-            stepsGoal={user.settings.stepsGoal}
           />
         )}
         {view === "evolution" && (

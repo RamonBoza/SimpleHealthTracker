@@ -16,6 +16,7 @@ import {
   ChevronRight,
   Check,
   X,
+  Scale,
 } from "lucide-react";
 import { type Day, type Settings, localDate } from "@/lib/model";
 import {
@@ -24,6 +25,8 @@ import {
   type ChallengeConfig,
   challengeSchema,
   newGoalDefaults,
+  isPointSource,
+  pointMetrics,
 } from "@/lib/challenge-config";
 import {
   challengeAnchor,
@@ -31,6 +34,7 @@ import {
   challengeGoalProgress,
   challengeYearProgress,
   formatChallengeValue,
+  formatChallengeTarget,
 } from "@/lib/challenge-2027";
 import {
   challengeShareImage,
@@ -45,6 +49,11 @@ const sourceNames: Record<ChallengeSource, string> = {
   dietDays: "Días siguiendo la dieta",
   activityDays: "Días con una actividad o rutina",
   sleepAverage: "Promedio de sueño",
+  weight: "Peso · último registro",
+  fat: "Masa grasa · último registro",
+  muscle: "Masa muscular · último registro",
+  visceral: "Grasa visceral · último registro",
+  quality: "Calidad del sueño · último registro",
 };
 const icons = {
   swimDistance: Waves,
@@ -53,6 +62,11 @@ const icons = {
   dietDays: Utensils,
   activityDays: Dumbbell,
   sleepAverage: Moon,
+  weight: Scale,
+  fat: Scale,
+  muscle: Dumbbell,
+  visceral: Scale,
+  quality: Moon,
 };
 const dateText = (value: string) =>
   new Date(value + "T12:00:00Z").toLocaleDateString("es-ES", {
@@ -147,10 +161,14 @@ export default function Challenge2027({
       rows: rows.map(({ goal, progress }) => ({
         title: goal.title,
         actual: formatChallengeValue(goal, progress.value),
-        target: formatChallengeValue(goal, goal.target),
+        target: formatChallengeTarget(goal),
         percent: progress.percent,
         achieved: progress.achieved,
-        coverage: `${progress.knownDays} de ${week.dates.length} días con datos`,
+        coverage: isPointSource(goal.source)
+          ? progress.valueDate
+            ? `Último registro: ${dateText(progress.valueDate)}`
+            : "Sin mediciones en 2027"
+          : `${progress.knownDays} de ${week.dates.length} días con datos`,
       })),
     };
     try {
@@ -345,6 +363,44 @@ export default function Challenge2027({
                     />
                   </label>
                 </div>
+              ) : isPointSource(goal.source) ? (
+                <>
+                  <label>
+                    Objetivo ({pointMetrics[goal.source].unit})
+                    <input
+                      type="number"
+                      min={goal.source === "quality" ? 1 : 0.1}
+                      max={pointMetrics[goal.source].max}
+                      step={goal.source === "quality" ? 1 : 0.1}
+                      required
+                      value={goal.target}
+                      onChange={(e) =>
+                        changeGoal(goal.id, { target: Number(e.target.value) })
+                      }
+                    />
+                  </label>
+                  <label>
+                    Condición de la meta
+                    <select
+                      value={goal.comparison}
+                      onChange={(e) =>
+                        changeGoal(goal.id, {
+                          comparison: e.target
+                            .value as ChallengeGoal["comparison"],
+                        })
+                      }
+                    >
+                      <option value="atMost">
+                        Alcanzar este valor o menos
+                      </option>
+                      <option value="atLeast">Alcanzar este valor o más</option>
+                    </select>
+                  </label>
+                  <p className="hint">
+                    Se utiliza la última medición de 2027 registrada hasta la
+                    semana que consultes. No es una suma semanal.
+                  </p>
+                </>
               ) : (
                 <label>
                   {goal.source === "steps"
@@ -536,7 +592,7 @@ export default function Challenge2027({
                     <h3>{goal.title}</h3>
                     <p>
                       {formatChallengeValue(goal, progress.value)} /{" "}
-                      {formatChallengeValue(goal, goal.target)}
+                      {formatChallengeTarget(goal)}
                     </p>
                   </div>
                   <span
@@ -561,11 +617,21 @@ export default function Challenge2027({
                 />
                 <p className="hint">
                   {progress.percent === null ? "—" : `${progress.percent}%`} ·{" "}
-                  {progress.knownDays} de {week.dates.length} días con datos
+                  {isPointSource(goal.source)
+                    ? progress.valueDate
+                      ? `Último registro: ${dateText(progress.valueDate)}`
+                      : "Sin mediciones en 2027"
+                    : `${progress.knownDays} de ${week.dates.length} días con datos`}
                   {goal.source === "sleepAverage"
                     ? " · Promedio solo de noches registradas"
                     : ""}
                 </p>
+                {isPointSource(goal.source) && progress.baseline !== null && (
+                  <p className="hint">
+                    Progreso desde el primer registro de 2027:{" "}
+                    {formatChallengeValue(goal, progress.baseline)}.
+                  </p>
+                )}
                 {(goal.source === "activityDays" ||
                   goal.source === "dietDays") && (
                   <div

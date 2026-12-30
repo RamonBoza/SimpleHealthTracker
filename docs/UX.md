@@ -54,3 +54,9 @@ Las opciones y las operaciones administrativas conservan confirmación explícit
 Nueva entrada de navegación y tarjetas con progreso real por objetivo, metas configurables y cobertura de datos. Configuración inicial explícita y acceso al Diario como única fuente de registros. Vista previa del resumen antes de descargar o compartir. Se conservan las tarjetas y el estilo del prototipo, sustituyendo sus resultados simulados por datos reales; sin fotos, rachas ni porcentaje global. Detalle en [RETO_2027.md](RETO_2027.md).
 
 Los objetivos de Reto 2027 incorporan mapas anuales horizontales tipo contribuciones: 365 días, meses etiquetados, semáforo para alimentación e intensidad para métricas numéricas. El mapa anual permanece visible al cambiar de semana y cabe en móvil. No cambia las metas semanales ni el resumen compartible.
+
+## Simplificación de navegación y objetivos numéricos
+
+«Tu año» se retira por decisión del usuario y queda sustituido por los mapas horizontales de Reto 2027. Los apartados anteriores documentan la evolución histórica de esa pantalla. Opciones mantiene rangos y visibilidad de gráficas; el objetivo de pasos se configura ahora en el reto.
+
+El selector de fuente de objetivos añade peso, masa grasa, masa muscular, grasa visceral y calidad del sueño. Se permite elegir «este valor o menos» y «este valor o más». Cada tarjeta presenta el último valor y su fecha hasta la semana consultada, el progreso desde la primera medición del año y un mapa de acercamiento a la meta sin completar días ausentes.

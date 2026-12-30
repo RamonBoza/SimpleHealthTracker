@@ -2,8 +2,12 @@
 
 import { useMemo } from "react";
 import type { Day } from "@/lib/model";
-import type { ChallengeGoal } from "@/lib/challenge-config";
-import { challengeYearMap, formatChallengeValue } from "@/lib/challenge-2027";
+import { isPointSource, type ChallengeGoal } from "@/lib/challenge-config";
+import {
+  challengeYearMap,
+  formatChallengeValue,
+  formatChallengeTarget,
+} from "@/lib/challenge-2027";
 
 const dietLabels: Record<string, string> = {
   green: "Sigue la dieta",
@@ -112,6 +116,14 @@ export default function ChallengeYearMap({
               Registrada
             </span>
           </>
+        ) : isPointSource(goal.source) ? (
+          <span>
+            Lejos de la meta{" "}
+            {[1, 2, 3, 4].map((level) => (
+              <i key={level} className={`challenge-map-cell level-${level}`} />
+            ))}{" "}
+            Meta
+          </span>
         ) : (
           <span>
             Menos{" "}
@@ -122,7 +134,12 @@ export default function ChallengeYearMap({
           </span>
         )}
       </div>
-      {weeklyTotal ? (
+      {isPointSource(goal.source) ? (
+        <p className="challenge-map-note">
+          Más intenso: más cerca de {formatChallengeTarget(goal)} desde la
+          primera medición de 2027. Solo se colorean días con medición.
+        </p>
+      ) : weeklyTotal ? (
         <p className="challenge-map-note">
           Intensidad diaria · referencia visual:{" "}
           {formatChallengeValue(goal, goal.target / 7)} (meta semanal ÷ 7). La
