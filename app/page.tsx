@@ -174,6 +174,12 @@ function PrivacyText({ privacy }: { privacy: Privacy | null }) {
         Usamos una cookie necesaria para mantener tu sesión. No usamos analítica
         ni cookies publicitarias.
       </p>
+      <p>
+        Si añades fotos mediante enlaces, guardamos su fecha y URL; no copiamos
+        los archivos. Al mostrar una imagen o abrir el original, tu navegador
+        contacta con el proveedor externo, sujeto a sus permisos y condiciones.
+        Eliminar el enlace aquí no elimina la foto original.
+      </p>
     </div>
   );
 }

@@ -36,3 +36,7 @@ Actualización del 24 de octubre: compilación y prueba específica del mapa anu
 - Recuperación comprobada con SMTP simulado local: respuesta sin revelar existencia de la cuenta, entrega de enlace, token de un solo uso y revocación de sesiones. No se ha probado la entrega con un proveedor real.
 - Revisión visual de capturas a 390 px y 1440 px.
 - PostgreSQL y el despliegue Vercel están preparados en código, pendientes de validación contra servicios reales.
+
+## Enlaces de fotografías
+
+Persistencia separada en `photo_links` (id, user_id, date, url), índice por propietario/fecha y borrado en cascada de cuenta. Endpoints autenticados GET/POST/PUT/DELETE `/api/photo-links`; no realizan descargas externas. Galería en `app/components/photo-links.tsx`; validación y detección de vista previa en `lib/photo-links.ts`. La consulta administrativa auditada incluye los enlaces, sin cargarlos automáticamente. Uso y límites en [FOTOS_ENLACES.md](FOTOS_ENLACES.md).

@@ -60,3 +60,7 @@ Los objetivos de Reto 2027 incorporan mapas anuales horizontales tipo contribuci
 «Tu año» se retira por decisión del usuario y queda sustituido por los mapas horizontales de Reto 2027. Los apartados anteriores documentan la evolución histórica de esa pantalla. Opciones mantiene rangos y visibilidad de gráficas; el objetivo de pasos se configura ahora en el reto.
 
 El selector de fuente de objetivos añade peso, masa grasa, masa muscular, grasa visceral y calidad del sueño. Se permite elegir «este valor o menos» y «este valor o más». Cada tarjeta presenta el último valor y su fecha hasta la semana consultada, el progreso desde la primera medición del año y un mapa de acercamiento a la meta sin completar días ausentes.
+
+## Fotos por enlace
+
+Reto 2027 incorpora una galería por fecha, con formulario explícito de guardar, editar y eliminar. Se mantienen los valores ante fallos de guardado y la protección frente a abandonar cambios pendientes. Enlaces compartidos sin vista previa y errores de imagen ofrecen «Abrir original». Las imágenes conservan su proporción sin recorte. Aviso de permisos y conexión al proveedor externo; texto de privacidad actualizado. Detalles en [FOTOS_ENLACES.md](FOTOS_ENLACES.md).

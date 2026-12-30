@@ -6,6 +6,7 @@ import nodemailer from "nodemailer";
 import { z } from "zod";
 import { query, init } from "@/lib/db";
 import { allowedOrigin } from "@/lib/origin";
+import { photoInputSchema } from "@/lib/photo-links";
 import {
   buffonId,
   isBuffonIdentity,
@@ -295,6 +296,50 @@ async function handle(req: NextRequest) {
       return { ok: true };
     }
   }
+  if (op === "photo-links") {
+    if (path.length === 1 && req.method === "GET")
+      return await query(
+        "SELECT id,date,url FROM photo_links WHERE user_id=? ORDER BY date DESC,id DESC",
+        [user.id],
+      );
+    if (path.length === 1 && req.method === "POST") {
+      const data = photoInputSchema.parse(await body(req));
+      await limit("photo-links:" + user.id, 100);
+      const [duplicate] = await query(
+        "SELECT id FROM photo_links WHERE user_id=? AND date=? AND url=?",
+        [user.id, data.date, data.url],
+      );
+      if (duplicate)
+        throw new HttpError(409, "Ya has guardado ese enlace para esa fecha.");
+      const id = randomUUID();
+      await query(
+        "INSERT INTO photo_links(id,user_id,date,url) VALUES(?,?,?,?)",
+        [id, user.id, data.date, data.url],
+      );
+      return { id, ...data };
+    }
+    if (
+      path.length === 2 &&
+      (req.method === "PUT" || req.method === "DELETE")
+    ) {
+      const id = z.uuid().parse(path[1]);
+      if (req.method === "DELETE") {
+        const removed = await query(
+          "DELETE FROM photo_links WHERE id=? AND user_id=? RETURNING id",
+          [id, user.id],
+        );
+        if (!removed.length) throw new HttpError(404, "Enlace no encontrado.");
+        return { ok: true };
+      }
+      const data = photoInputSchema.parse(await body(req));
+      const updated = await query(
+        "UPDATE photo_links SET date=?,url=? WHERE id=? AND user_id=? RETURNING id,date,url",
+        [data.date, data.url, id, user.id],
+      );
+      if (!updated.length) throw new HttpError(404, "Enlace no encontrado.");
+      return updated[0];
+    }
+  }
   if (op === "settings" && req.method === "PUT") {
     const data = settingsSchema.parse(await body(req));
     await query("UPDATE users SET settings=? WHERE id=?", [
@@ -383,6 +428,10 @@ async function handle(req: NextRequest) {
         );
         return {
           user: publicUser(target),
+          photoLinks: await query(
+            "SELECT id,date,url FROM photo_links WHERE user_id=? ORDER BY date DESC",
+            [target.id],
+          ),
           days: Object.fromEntries(
             rows.map((r) => [r.date, JSON.parse(r.data)]),
           ),

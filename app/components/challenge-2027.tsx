@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import ChallengeYearMap from "./challenge-year-map";
+import PhotoLinks from "./photo-links";
 import {
   Trophy,
   Waves,
@@ -96,6 +97,7 @@ export default function Challenge2027({
     structuredClone(settings.challenge2027),
   );
   const [changed, setChanged] = useState(false);
+  const [photosPending, setPhotosPending] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<{
@@ -123,9 +125,9 @@ export default function Challenge2027({
     progress: challengeGoalProgress(goal, days, anchor, today),
   }));
   useEffect(() => {
-    onPending(changed);
+    onPending(changed || photosPending);
     return () => onPending(false);
-  }, [changed, onPending]);
+  }, [changed, photosPending, onPending]);
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview.url);
@@ -675,6 +677,7 @@ export default function Challenge2027({
           })}
         </div>
       </section>
+      <PhotoLinks onPending={setPhotosPending} />
       {preview && (
         <dialog
           ref={dialogRef}

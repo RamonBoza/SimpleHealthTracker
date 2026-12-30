@@ -78,3 +78,7 @@ Se incorpora una sección independiente con objetivos semanales configurables po
 Ampliación de Reto 2027: cada objetivo muestra su evolución diaria en un mapa anual horizontal tipo GitHub, adaptado a móvil y con distinción entre ausencia, cero y días futuros.
 
 Simplificación posterior: se retira «Tu año» y se consolidan los mapas en Reto 2027. Se entregan metas personales de peso, masa grasa, masa muscular, grasa visceral y calidad del sueño, con límite inferior/superior y último registro del Diario. Se conserva el historial y la separación de las gráficas de nutricionista.
+
+## Fotos de evolución mediante enlaces
+
+Añadido en Reto 2027: fecha y URL HTTPS, galería privada, edición y eliminación. Vista previa directa compatible y acceso al original para Photos/Drive/Imgur o ante errores. No se almacenan archivos ni se usa un proxy de imágenes de Vercel. La subida de archivos y la conexión automática con álbumes siguen fuera. Reglas y uso en [FOTOS_ENLACES.md](FOTOS_ENLACES.md).
