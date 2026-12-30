@@ -1,0 +1,490 @@
+<!DOCTYPE html><html class="light" lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SimpleHealthTracker - Reto 2027</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#e7eeff",
+            "primary": "#012d1d",
+            "tertiary": "#540014",
+            "primary-container": "#1b4332",
+            "surface-container-highest": "#d8e3fb",
+            "on-secondary": "#ffffff",
+            "surface-variant": "#d8e3fb",
+            "inverse-on-surface": "#ecf1ff",
+            "secondary-fixed-dim": "#ffb68e",
+            "primary-fixed": "#c1ecd4",
+            "outline": "#717973",
+            "surface-container-high": "#dee8ff",
+            "surface-tint": "#3f6653",
+            "tertiary-container": "#7d0022",
+            "on-tertiary-container": "#ff7f8a",
+            "on-tertiary-fixed-variant": "#920029",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#a5d0b9",
+            "on-secondary-fixed": "#331200",
+            "surface": "#f9f9ff",
+            "tertiary-fixed-dim": "#ffb2b7",
+            "on-primary-fixed-variant": "#274e3d",
+            "inverse-primary": "#a5d0b9",
+            "tertiary-fixed": "#ffdadb",
+            "surface-dim": "#cfdaf2",
+            "on-primary-fixed": "#002114",
+            "background": "#f9f9ff",
+            "on-surface-variant": "#414844",
+            "error-container": "#ffdad6",
+            "outline-variant": "#c1c8c2",
+            "on-secondary-fixed-variant": "#763300",
+            "secondary-container": "#fd8a42",
+            "on-tertiary-fixed": "#40000d",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#111c2d",
+            "inverse-surface": "#263143",
+            "error": "#ba1a1a",
+            "on-background": "#111c2d",
+            "on-error-container": "#93000a",
+            "on-primary": "#ffffff",
+            "surface-container-low": "#f0f3ff",
+            "on-secondary-container": "#682c00",
+            "on-error": "#ffffff",
+            "secondary-fixed": "#ffdbca",
+            "on-primary-container": "#86af99",
+            "secondary": "#9b4500",
+            "surface-bright": "#f9f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-mobile": "1rem",
+            "gutter-mobile": "0.75rem",
+            "space-2xl": "3rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-base": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.75rem",
+            "space-xxs": "0.125rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "code-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "label-md": ["Inter"],
+            "display-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "code-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-lowest shadow-sm">
+<div class="flex justify-between items-center w-full px-4 py-3 max-w-xl mx-auto">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary" data-icon="eco" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="text-headline-sm font-headline-sm font-bold text-primary tracking-tight">SimpleHealthTracker</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+          Sincronizado
+        </span>
+<button aria-label="Perfil" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-primary" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="max-w-xl mx-auto px-4 pt-5 space-y-6">
+<!-- Cabecera del Reto 2027 -->
+<section class="space-y-4">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-primary-container text-label-sm font-label-sm">
+            OBJETIVO ANUAL · 2027
+          </span>
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-on-surface">Reto 2027</h1>
+</div>
+<div class="flex items-center gap-2 shrink-0"><button class="inline-flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant text-primary px-3 py-2.5 rounded-xl text-label-md font-label-md shadow-sm hover:bg-surface-container-low active:scale-95 transition-all duration-200" id="shareHeaderBtn" type="button"><span class="material-symbols-outlined text-[18px]" data-icon="share">share</span>Compartir</button><button class="inline-flex items-center gap-1.5 bg-primary text-on-primary px-3.5 py-2.5 rounded-xl text-label-md font-label-md shadow-sm hover:bg-primary-container active:scale-95 transition-all duration-200" id="addHabitBtn" type="button"><span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>Añadir hábito</button></div>
+</div>
+<!-- Tarjeta resumen de progreso global -->
+<div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/60 shadow-sm space-y-4">
+<div class="flex items-center justify-between gap-4">
+<div class="space-y-1">
+<p class="text-label-md font-label-md text-on-surface-variant">Cumplimiento semanal</p>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg-mobile text-display-lg-mobile text-primary" id="globalPercent">78%</span>
+<span class="text-body-sm font-body-sm text-surface-tint font-medium">+4% vs semana anterior</span>
+</div>
+</div>
+<!-- Circular Progress Indicator -->
+<div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+<svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+<circle class="text-surface-container" cx="32" cy="32" fill="none" r="26" stroke="currentColor" stroke-width="6"></circle>
+<circle class="text-primary-container transition-all duration-500" cx="32" cy="32" fill="none" id="globalCircle" r="26" stroke="currentColor" stroke-dasharray="163.36" stroke-dashoffset="35.94" stroke-linecap="round" stroke-width="6"></circle>
+</svg>
+<span class="material-symbols-outlined text-primary-container absolute text-[20px]" data-icon="emoji_events" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+</div>
+</div>
+<!-- Linear Progress Bar -->
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-500" id="globalBar" style="width: 78%;"></div>
+</div><div class="bg-surface-container-low rounded-lg p-3 space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-label-md font-label-md text-on-surface-variant">Progreso anual 2027</span><span class="text-label-md font-label-md text-primary font-semibold">27% del año · 14/52 sem</span></div><div class="w-full h-2 bg-surface-container rounded-full overflow-hidden"><div class="h-full bg-primary-container rounded-full transition-all duration-500" style="width: 27%;"></div></div></div>
+<!-- Metrics Row -->
+<div class="grid grid-cols-2 gap-3 pt-1">
+<div class="bg-surface-container-low rounded-lg p-3 flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="local_fire_department" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Racha actual</p>
+<p class="text-label-lg font-label-lg text-on-surface">14 días</p>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-3 flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="event_upcoming">event_upcoming</span>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Restante 2027</p>
+<p class="text-label-lg font-label-lg text-on-surface">38 sem · 266 d</p>
+</div>
+</div>
+</div>
+<button class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface-container-low hover:bg-primary-fixed text-primary text-label-md font-label-md active:scale-95 transition-all duration-200" id="shareSocialBtn" type="button"><span class="material-symbols-outlined text-[18px]" data-icon="share">share</span>Compartir resumen en redes (Stories / Posts)</button></div>
+</section>
+<!-- Sección: Mis Objetivos del Reto -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Mis Objetivos del Reto</h2>
+<span class="text-label-md font-label-md text-on-surface-variant">5 activos</span>
+</div>
+<div class="space-y-3">
+<!-- 1. Nadar más de 7.000m semanales -->
+<article class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/60 shadow-sm space-y-3">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="pool">pool</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-on-surface">Nadar más de 7.000m semanales</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="swimText">5.250 / 7.000 m · <span class="font-semibold text-primary-container">75%</span></p>
+</div>
+</div>
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-primary text-label-md font-label-md active:scale-95 transition-all duration-200 shrink-0" id="addSwimBtn" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+              250m
+            </button>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-300" id="swimBar" style="width: 75%;"></div>
+</div>
+</article>
+<!-- 2. Comida sana -->
+<article class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/60 shadow-sm">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="restaurant">restaurant</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-on-surface">Comida sana</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="foodText">6 de 7 días esta semana (86%)</p>
+</div>
+</div>
+<button aria-pressed="true" class="w-11 h-11 flex items-center justify-center rounded-xl active:scale-95 transition-all duration-200" id="foodCheckBtn" type="button">
+<span class="w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center" id="foodCheckIcon">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</span>
+</button>
+</div>
+</article>
+<!-- 3. Más de 70.000 pasos semanales -->
+<article class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/60 shadow-sm space-y-3">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="directions_walk">directions_walk</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-on-surface">Más de 70.000 pasos semanales</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">58.420 / 70.000 pasos · <span class="font-semibold text-primary-container">83%</span></p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm">Sincr.</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 83%;"></div>
+</div>
+</article>
+<!-- 4. Rutina calistenia matutina -->
+<article class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/60 shadow-sm space-y-3">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="fitness_center">fitness_center</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-on-surface">Rutina calistenia matutina</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">5 de 7 días completados</p>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-label-md font-label-md active:scale-95 transition-all duration-200" id="calisthenicsToggle" type="button">
+              Hoy hecho
+            </button>
+</div>
+<!-- Mini indicadores L M X J V S D -->
+<div class="grid grid-cols-7 gap-1.5 pt-1">
+<button class="day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm" type="button">
+<span>L</span>
+<span class="material-symbols-outlined text-[14px] mt-0.5" data-icon="check">check</span>
+</button>
+<button class="day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm" type="button">
+<span>M</span>
+<span class="material-symbols-outlined text-[14px] mt-0.5" data-icon="check">check</span>
+</button>
+<button class="day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm" type="button">
+<span>X</span>
+<span class="material-symbols-outlined text-[14px] mt-0.5" data-icon="check">check</span>
+</button>
+<button class="day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm" type="button">
+<span>J</span>
+<span class="w-3.5 h-3.5 rounded-full border border-outline-variant mt-0.5"></span>
+</button>
+<button class="day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm" type="button">
+<span>V</span>
+<span class="material-symbols-outlined text-[14px] mt-0.5" data-icon="check">check</span>
+</button>
+<button class="day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm" type="button">
+<span>S</span>
+<span class="material-symbols-outlined text-[14px] mt-0.5" data-icon="check">check</span>
+</button>
+<button class="day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm" type="button">
+<span>D</span>
+<span class="w-3.5 h-3.5 rounded-full border border-outline-variant mt-0.5"></span>
+</button>
+</div>
+</article>
+<!-- 5. Horas de sueño -->
+<article class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/60 shadow-sm">
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="bedtime">bedtime</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-on-surface">Horas de sueño</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Objetivo ≥ 7h 30m · Promedio <span class="font-semibold text-on-surface">7h 42m</span></p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm shrink-0">
+<span class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
+              En objetivo
+            </span>
+</div>
+</article>
+</div>
+</section>
+<!-- Sección: Progreso Visual y Fotos -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Evolución en Fotos</h2>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant text-primary text-label-md font-label-md hover:bg-surface-container-low active:scale-95 transition-all duration-200" id="addPhotoBtn" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="photo_camera">photo_camera</span>
+          + Añadir foto
+        </button>
+</div>
+<!-- Tarjeta comparativa / línea temporal -->
+<div class="bg-surface-container-lowest rounded-xl p-4 border border-outline-variant/60 shadow-sm space-y-3">
+<div class="flex items-center justify-between gap-2">
+<!-- Foto 1 -->
+<div class="flex-1 space-y-1.5">
+<div class="aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/40">
+<img class="w-full h-full object-cover" data-alt="Minimalist fitness progress portrait of a healthy adult standing in a bright, sunlit modern room with soft white walls and natural morning light, wearing neutral athletic wear, calm and serene atmosphere, clean light-mode aesthetic with subtle forest green and slate tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbhvarPk7VnkNqS1LBITIf_bzhmCIgKosmRh2PDDn8-F5fLgVG9zxerjll28vqAiJoLeu7aAMzQ6xivTkI5wzkjj71FOis9zfu4tqEgsp9G9ww6sXSA79NktO5G7u_LwN31EYnuZtJaVGn7cHMpdDXSkE0tlGu5EUwhCAMQh7DowJRCL26WOztnynS92naj12jzFPM8cs1sujQtIKGNxRhueQfQmPZ0ix2blPwW0E">
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface">Ene 2027</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant truncate">Inicio</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant/60 text-[18px] shrink-0 -mt-8" data-icon="arrow_forward">arrow_forward</span>
+<!-- Foto 2 -->
+<div class="flex-1 space-y-1.5">
+<div class="aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant/40">
+<img class="w-full h-full object-cover" data-alt="Minimalist fitness progress portrait of a healthy adult in a bright, airy modern bedroom with soft natural daylight, wearing simple sage green sportswear, showing subtle posture improvement, calm vitality aesthetic, clean light-mode photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtkRO2nEc83JtR7Qp__nkaOLGZGyw9CQ5SpTW6Pi8lnBmzcH3o8AoM1UVeyxrGVLUAPg0pDafP6KiqrBorv0ajovayN2w752_M9LRwHA7d17D5sr-lHdx3bQfr0vajVtQeCyM_-X7-qSIwTouNem-CAvcsmEoLS-Wxe_B12Lp907ePFTWGKNi0JYoalA5KMYcryCIyOcvouDa-7h3wiKURCKkbGZYCoEs21js6FCw">
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface">Feb 2027</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant truncate">Semana 8</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary-container text-[18px] shrink-0 -mt-8" data-icon="arrow_forward">arrow_forward</span>
+<!-- Foto 3 -->
+<div class="flex-1 space-y-1.5">
+<div class="aspect-[3/4] rounded-lg overflow-hidden bg-surface-container-low border-2 border-primary-container">
+<img class="w-full h-full object-cover" data-alt="Minimalist fitness progress portrait of a fit, energized adult standing in a bright minimalist interior with soft white lighting and indoor plants, wearing forest green athletic attire, confident and calm expression, modern light-mode health tracker aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8CPlCuxgp_YLvizhq9MlkGReC31Z-7ozRnWcn3vxzKvsjhfHJYzHpmG7OXdnJQb8EY9sFyrGDHhGaJavpmZ5SK7YqQ-RT5q15xZh2twPspaWKMyAMTjofU2IiiJVGg2avWbcRuVZl6N_ZSZUPb7-X2cOGYRRBThNTJpxFzQXULo_YC57p3oUlXkVrlDO8pk70RuD85FwJoAwHGdMXt2foAAnN-eNXfKqlBV_hg04">
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-primary-container">Abr 2027</p>
+<p class="text-body-sm font-body-sm text-on-surface font-medium truncate">Actual</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Toast feedback -->
+<div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary text-label-md font-label-md shadow-md transition-all duration-300" id="toast">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span>
+<span id="toastMsg">Guardado</span>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-lowest shadow-sm">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="edit_note">edit_note</span>
+<span class="text-label-sm font-label-sm mt-0.5">Diario</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="calendar_today">calendar_today</span>
+<span class="text-label-sm font-label-sm mt-0.5">Calendario</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="trending_up">trending_up</span>
+<span class="text-label-sm font-label-sm mt-0.5">Evolución</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-fixed text-on-primary-fixed rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="emoji_events" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+<span class="text-label-sm font-label-sm mt-0.5">Reto 2027</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="tune">tune</span>
+<span class="text-label-sm font-label-sm mt-0.5">Opciones</span>
+</a>
+</nav>
+<script>
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    let toastTimer;
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    // Swimming +250m interaction
+    let swimMeters = 5250;
+    const swimGoal = 7000;
+    const addSwimBtn = document.getElementById('addSwimBtn');
+    const swimText = document.getElementById('swimText');
+    const swimBar = document.getElementById('swimBar');
+
+    addSwimBtn.addEventListener('click', () => {
+      swimMeters = Math.min(swimGoal, swimMeters + 250);
+      const pct = Math.round((swimMeters / swimGoal) * 100);
+      swimText.innerHTML = `${swimMeters.toLocaleString('es-ES')} / 7.000 m · <span class="font-semibold text-primary-container">${pct}%</span>`;
+      swimBar.style.width = `${pct}%`;
+      showToast('+250m añadidos a Natación');
+    });
+
+    // Food check toggle
+    const foodCheckBtn = document.getElementById('foodCheckBtn');
+    const foodCheckIcon = document.getElementById('foodCheckIcon');
+    const foodText = document.getElementById('foodText');
+    let foodChecked = true;
+
+    foodCheckBtn.addEventListener('click', () => {
+      foodChecked = !foodChecked;
+      foodCheckBtn.setAttribute('aria-pressed', foodChecked);
+      if (foodChecked) {
+        foodCheckIcon.className = 'w-6 h-6 rounded-md bg-primary text-on-primary flex items-center justify-center';
+        foodCheckIcon.innerHTML = '<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>';
+        foodText.textContent = '6 de 7 días esta semana (86%)';
+        showToast('Comida sana marcada hoy');
+      } else {
+        foodCheckIcon.className = 'w-6 h-6 rounded-md border-2 border-outline-variant bg-surface-container-lowest flex items-center justify-center';
+        foodCheckIcon.innerHTML = '';
+        foodText.textContent = '5 de 7 días esta semana (71%)';
+      }
+    });
+
+    // Calisthenics day pills toggle
+    document.querySelectorAll('.day-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const isDone = pill.classList.contains('bg-primary-fixed');
+        const label = pill.querySelector('span').textContent;
+        if (isDone) {
+          pill.className = 'day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant text-label-sm font-label-sm';
+          pill.innerHTML = `<span>${label}</span><span class="w-3.5 h-3.5 rounded-full border border-outline-variant mt-0.5"></span>`;
+        } else {
+          pill.className = 'day-pill flex flex-col items-center justify-center py-1.5 rounded-lg bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm';
+          pill.innerHTML = `<span>${label}</span><span class="material-symbols-outlined text-[14px] mt-0.5" data-icon="check">check</span>`;
+          showToast('Rutina actualizada');
+        }
+      });
+    });
+
+    document.getElementById('addHabitBtn').addEventListener('click', () => showToast('Nuevo hábito próximamente'));
+    document.getElementById('addPhotoBtn').addEventListener('click', () => showToast('Cámara lista para nueva foto'));
+  </script>
+
+
+</body></html>

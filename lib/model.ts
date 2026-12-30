@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { activityKind } from "./activity-metrics";
+import { challengeSchema, defaultChallenge2027 } from "./challenge-config";
 export const indicators = [
   { key: "weight", name: "Peso", unit: "kg", min: 82, max: 92, limit: 500 },
   { key: "fat", name: "Masa grasa", unit: "%", min: 11, max: 22, limit: 100 },
@@ -146,6 +147,7 @@ export const settingsSchema = z
   .object({
     officeGoal: z.number().int().min(0).max(31),
     stepsGoal: z.number().int().min(1).max(200000).nullable().default(null),
+    challenge2027: challengeSchema.default(defaultChallenge2027),
     chartVisibility: z
       .object({
         steps: z.boolean().default(true),
@@ -173,6 +175,7 @@ export type Settings = z.infer<typeof settingsSchema>;
 export const defaultSettings = (boza = false): Settings => ({
   officeGoal: boza ? 8 : 0,
   stepsGoal: null,
+  challenge2027: defaultChallenge2027(),
   chartVisibility: { steps: true, sleep: true, quality: true },
   ranges: Object.fromEntries(
     indicators.map((i) => [i.key, { min: i.min, max: i.max, visible: true }]),

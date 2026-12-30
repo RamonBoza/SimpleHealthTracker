@@ -30,6 +30,7 @@ import {
   Waves,
   Bike,
   Mountain,
+  Trophy,
 } from "lucide-react";
 import {
   LineChart,
@@ -65,6 +66,7 @@ import {
   activityTotals,
   type ActivityMeasurement,
 } from "@/lib/activity-metrics";
+import Challenge2027 from "@/app/components/challenge-2027";
 type User = {
   id: string;
   username: string;
@@ -3148,6 +3150,7 @@ export default function Home() {
     { id: "diary", label: "Diario", icon: BookOpen },
     { id: "calendar", label: "Calendario", icon: CalendarDays },
     { id: "year", label: "Tu año", icon: Heart },
+    { id: "challenge", label: "Reto 2027", icon: Trophy },
     { id: "evolution", label: "Evolución", icon: ChartNoAxesCombined },
     { id: "options", label: "Opciones", icon: Settings2 },
     ...(user.admin
@@ -3260,6 +3263,7 @@ export default function Home() {
                   diary: "Tu día, de un vistazo",
                   calendar: "Un mes de hábitos",
                   year: "Tu año",
+                  challenge: "Reto 2027",
                   evolution: "Tu evolución",
                   options: "A tu manera",
                   admin: "Administración",
@@ -3269,15 +3273,17 @@ export default function Home() {
             <p>
               {view === "diary"
                 ? `Hola, ${user.username}. Registra lo que importa hoy.`
-                : view === "year"
-                  ? "Tu alimentación y tus pasos de todo el año, de un vistazo."
-                  : view === "calendar"
-                    ? "Revisa tus comidas y vuelve a cualquier día."
-                    : view === "evolution"
-                      ? "Tus mediciones y los rangos que quieres alcanzar."
-                      : view === "options"
-                        ? "Tu cuenta, tus objetivos y tus referencias."
-                        : "Gestiona las cuentas con cuidado."}
+                : view === "challenge"
+                  ? "Tus objetivos conectados con tu Diario."
+                  : view === "year"
+                    ? "Tu alimentación y tus pasos de todo el año, de un vistazo."
+                    : view === "calendar"
+                      ? "Revisa tus comidas y vuelve a cualquier día."
+                      : view === "evolution"
+                        ? "Tus mediciones y los rangos que quieres alcanzar."
+                        : view === "options"
+                          ? "Tu cuenta, tus objetivos y tus referencias."
+                          : "Gestiona las cuentas con cuidado."}
             </p>
           </div>
           <span className="header-pill">
@@ -3420,6 +3426,19 @@ export default function Home() {
               );
             }}
             onOptions={() => navigate("options")}
+          />
+        )}
+        {view === "challenge" && (
+          <Challenge2027
+            days={days}
+            settings={user.settings}
+            onPending={setDirty}
+            onDiary={(d) => navigate("diary", d)}
+            onSave={async (settings) => {
+              await api("settings", "PUT", settings);
+              setUser({ ...user, settings });
+              setNotice("Objetivos del reto guardados.");
+            }}
           />
         )}
         {view === "options" && (

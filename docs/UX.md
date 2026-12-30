@@ -48,3 +48,7 @@ El prototipo contiene datos ilustrativos y funciones que no están dentro del al
 Los datos se introducen manualmente. La grasa visceral sigue en porcentaje según lo acordado, aunque el prototipo usa un índice. Se conservan las reglas de colores del calendario, comidas opcionales, nombres libres y un único historial de peso. Por decisión del usuario, cada tipo de comida tiene una única entrada por día: seleccionarlo de nuevo permite editarla. El sueño se introduce en horas y minutos separados. Las gráficas no incluyen interpretaciones ni proyecciones.
 
 Las opciones y las operaciones administrativas conservan confirmación explícita, especialmente los cambios destructivos. El autoguardado se aplica al diario.
+
+## Reto 2027
+
+Nueva entrada de navegación y tarjetas con progreso real por objetivo, metas configurables y cobertura de datos. Configuración inicial explícita y acceso al Diario como única fuente de registros. Vista previa del resumen antes de descargar o compartir. Se conservan las tarjetas y el estilo del prototipo, sustituyendo sus resultados simulados por datos reales; sin fotos, rachas ni porcentaje global. Detalle en [RETO_2027.md](RETO_2027.md).

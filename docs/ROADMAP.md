@@ -70,3 +70,7 @@ Comparación de tendencias, relaciones entre hábitos y mediciones, avisos y pos
 ## Siguiente paso
 
 Terminar la revisión UX de las pantallas y validar el recorrido real del MVP antes de priorizar nuevas funciones. Las fases 4–7 no son compromisos de implementación ni una secuencia cerrada.
+
+## Ampliación: Reto 2027
+
+Se incorpora una sección independiente con objetivos semanales configurables por usuario para natación, alimentación, pasos, actividades del Diario (incluida calistenia) y sueño; también puede configurarse distancia caminada. Incluye resumen compartible PNG/texto y navegación por semanas de 2027. Fotos, rachas y cumplimiento global quedan pendientes. Reglas y alcance en [RETO_2027.md](RETO_2027.md).

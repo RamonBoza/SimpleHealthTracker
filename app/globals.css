@@ -3381,3 +3381,199 @@ progress::-webkit-progress-value {
     scroll-margin-top: 150px;
   }
 }
+.challenge-page {
+  display: grid;
+  gap: 20px;
+}
+.challenge-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.challenge-actions button,
+.challenge-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.challenge-goal-editor {
+  border: 1px solid #dfe7ee;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 18px 0;
+  min-width: 0;
+}
+.challenge-goal-editor legend {
+  font-weight: 700;
+}
+.challenge-goal-editor .text-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.challenge-config small {
+  display: block;
+  color: #627184;
+  line-height: 1.4;
+}
+.challenge-year-summary {
+  background: #e7f4ed;
+}
+.challenge-year-summary p,
+.challenge-week-selector p {
+  margin: 8px 0;
+}
+.challenge-year-summary small {
+  color: #526171;
+}
+.challenge-page progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #e7eeff;
+  appearance: none;
+  margin: 14px 0;
+}
+.challenge-page progress::-webkit-progress-bar {
+  background: #e7eeff;
+  border-radius: 20px;
+}
+.challenge-page progress::-webkit-progress-value {
+  background: #286c55;
+  border-radius: 20px;
+}
+.challenge-page progress::-moz-progress-bar {
+  background: #286c55;
+  border-radius: 20px;
+}
+.challenge-goals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.challenge-goal {
+  min-width: 0;
+}
+.challenge-goal-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.challenge-goal-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.challenge-goal-heading h3 {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.challenge-goal-heading p {
+  margin: 0;
+  font-size: 13px;
+}
+.challenge-goal-heading .badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.challenge-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.challenge-days > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 4px;
+  background: #f0f3ff;
+  border-radius: 8px;
+  color: #627184;
+}
+.challenge-days > .done {
+  background: #c1ecd4;
+  color: #174e38;
+}
+.challenge-days small {
+  font-size: 10px;
+  text-transform: capitalize;
+}
+.challenge-share {
+  width: min(calc(100% - 32px), 520px);
+  margin: auto;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.challenge-share::backdrop {
+  background: #111c2d80;
+}
+.challenge-share > .icon-button {
+  float: right;
+}
+.challenge-share > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.challenge-week-selector .year-picker,
+.challenge-week-selector label {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .challenge-goals {
+    grid-template-columns: 1fr;
+  }
+  .challenge-goal-heading {
+    flex-wrap: wrap;
+  }
+  .challenge-goal-heading > .tile-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .challenge-goal-heading .badge {
+    margin-left: 42px;
+  }
+  .challenge-week-selector .date-controls {
+    width: 100%;
+  }
+  .challenge-week-selector .date-controls label {
+    flex: 1;
+    min-width: 0;
+  }
+  html body .challenge-week-selector input {
+    width: 100%;
+    max-width: none;
+  }
+  .sidebar nav button {
+    min-width: 0;
+    padding-inline: 2px;
+  }
+  .sidebar nav button > span:not(.nav-dot) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .challenge-actions .primary,
+  .challenge-actions .secondary {
+    min-height: 42px;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+}
