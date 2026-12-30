@@ -63,55 +63,19 @@ export function challengeGoalProgress(
     knownDays = 0;
   const daily: { date: string; state: boolean | null }[] = [];
   for (const date of week.dates) {
-    const day = days[date];
-    let known = false,
-      amount = 0,
-      state: boolean | null = null;
-    if (day && date <= today) {
-      switch (goal.source) {
-        case "steps":
-          known = day.steps !== null;
-          amount = day.steps ?? 0;
-          break;
-        case "sleepAverage":
-          known = day.sleep !== null;
-          amount = (day.sleep ?? 0) * 60;
-          break;
-        case "dietDays":
-          known = day.meals.length > 0;
-          amount = dailyColor(day) === "green" ? 1 : 0;
-          state = known ? amount === 1 : null;
-          break;
-        case "activityDays": {
-          const names = [day.strength, ...day.activities].filter(Boolean);
-          known = names.length > 0;
-          amount = names.some(
-            (name) => normalize(name) === normalize(goal.activityName),
-          )
-            ? 1
-            : 0;
-          state = known ? amount === 1 : null;
-          break;
-        }
-        case "swimDistance":
-        case "walkDistance": {
-          const kind = goal.source === "swimDistance" ? "swimming" : "walking";
-          for (const name of day.activities) {
-            const distance = day.activityDetails?.[name]?.distanceMeters;
-            if (activityKind(name) === kind && distance != null) {
-              known = true;
-              amount += distance;
-            }
-          }
-          break;
-        }
-      }
-    }
-    if (known) {
+    const amount = date <= today ? challengeDayValue(goal, days[date]) : null;
+    if (amount !== null) {
       knownDays++;
       value += amount;
     }
-    daily.push({ date, state });
+    daily.push({
+      date,
+      state:
+        amount === null ||
+        (goal.source !== "dietDays" && goal.source !== "activityDays")
+          ? null
+          : amount > 0,
+    });
   }
   const actual = knownDays
     ? goal.source === "sleepAverage"
@@ -125,6 +89,109 @@ export function challengeGoalProgress(
     knownDays,
     percent: actual === null ? null : Math.round((actual / goal.target) * 100),
     achieved: actual !== null && actual >= goal.target,
+  };
+}
+
+/** A recorded zero differs from no measurement. Sleep is expressed in minutes. */
+export function challengeDayValue(
+  goal: ChallengeGoal,
+  day?: Day,
+): number | null {
+  if (!day) return null;
+  switch (goal.source) {
+    case "steps":
+      return day.steps;
+    case "sleepAverage":
+      return day.sleep === null ? null : day.sleep * 60;
+    case "dietDays":
+      return day.meals.length ? (dailyColor(day) === "green" ? 1 : 0) : null;
+    case "activityDays": {
+      const names = [day.strength, ...day.activities].filter(Boolean);
+      return names.length
+        ? Number(
+            names.some(
+              (name) => normalize(name) === normalize(goal.activityName),
+            ),
+          )
+        : null;
+    }
+    case "swimDistance":
+    case "walkDistance": {
+      const kind = goal.source === "swimDistance" ? "swimming" : "walking";
+      const distances = day.activities
+        .filter((name) => activityKind(name) === kind)
+        .map((name) => day.activityDetails?.[name]?.distanceMeters)
+        .filter((value): value is number => value != null);
+      return distances.length
+        ? distances.reduce((sum, value) => sum + value, 0)
+        : null;
+    }
+  }
+}
+
+export function challengeYearMap(
+  goal: ChallengeGoal,
+  days: Record<string, Day>,
+  today: string,
+) {
+  const offset = (new Date(timestamp(challengeStart)).getUTCDay() + 6) % 7;
+  const cells = Array.from(
+    { length: Math.ceil((offset + 365) / 7) * 7 },
+    (_, index) => {
+      const date = new Date(timestamp(challengeStart) + (index - offset) * DAY)
+        .toISOString()
+        .slice(0, 10);
+      const outside = date < challengeStart || date > challengeEnd;
+      const future = !outside && date > today;
+      const value =
+        outside || future ? null : challengeDayValue(goal, days[date]);
+      const reference =
+        goal.source === "steps" ||
+        goal.source === "swimDistance" ||
+        goal.source === "walkDistance"
+          ? goal.target / 7
+          : goal.target;
+      const ratio = value === null ? null : value / reference;
+      const level =
+        value === null
+          ? 0
+          : goal.source === "activityDays"
+            ? value > 0
+              ? 4
+              : 1
+            : ratio! >= 1
+              ? 4
+              : ratio! >= 0.5
+                ? 3
+                : ratio! > 0
+                  ? 2
+                  : 1;
+      const diet =
+        goal.source === "dietDays" && value !== null
+          ? dailyColor(days[date])
+          : null;
+      return { date, outside, future, value, level, diet };
+    },
+  );
+  const months = Array.from({ length: 12 }, (_, month) => {
+    const date = new Date(Date.UTC(2027, month, 1, 12));
+    return {
+      label: date.toLocaleDateString("es-ES", {
+        month: "short",
+        timeZone: "UTC",
+      }),
+      column:
+        Math.floor(
+          (offset +
+            Math.round((date.getTime() - timestamp(challengeStart)) / DAY)) /
+            7,
+        ) + 1,
+    };
+  });
+  return {
+    cells,
+    months,
+    recordedDays: cells.filter((cell) => cell.value !== null).length,
   };
 }
 export function formatChallengeValue(

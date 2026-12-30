@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import ChallengeYearMap from "./challenge-year-map";
 import {
   Trophy,
   Waves,
@@ -594,6 +595,7 @@ export default function Challenge2027({
                     actividades.
                   </p>
                 )}
+                <ChallengeYearMap goal={goal} days={days} today={today} />
                 <button
                   type="button"
                   className="text-button"

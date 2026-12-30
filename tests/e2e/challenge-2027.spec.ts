@@ -92,6 +92,26 @@ test("reto: objetivos privados, Diario conectado, vista móvil y resumen PNG", a
   await expect(swim).toContainText("Alcanzado");
   await expect(steps).toContainText("11.000 pasos / 10.000 pasos");
   await expect(steps).toContainText("110%");
+  const stepsYear = page.getByRole("figure", {
+    name: "Evolución anual de Pasos semanales",
+    exact: true,
+  });
+  await expect(
+    page.getByRole("figure", { name: /^Evolución anual de / }),
+  ).toHaveCount(5);
+  await expect(stepsYear.locator("[data-date]")).toHaveCount(365);
+  await expect(stepsYear.locator('[data-date="2027-01-07"]')).toHaveClass(
+    /future/,
+  );
+  await expect(stepsYear.locator('[data-date="2027-01-05"]')).toHaveAttribute(
+    "title",
+    /5000 pasos/,
+  );
+  await expect(
+    page
+      .getByRole("figure", { name: "Evolución anual de Seguir mi dieta" })
+      .locator('[data-date="2027-01-04"]'),
+  ).toHaveClass(/diet-green/);
   await expect(
     page.getByRole("article", { name: "Calistenia matutina" }),
   ).toContainText("2 días / 2 días");
@@ -148,6 +168,31 @@ test("reto: objetivos privados, Diario conectado, vista móvil y resumen PNG", a
     ),
   ).toBeVisible();
   await expect(swim).toContainText("Sin datos");
+  await expect(stepsYear.locator('[data-date="2027-01-04"]')).toHaveAttribute(
+    "title",
+    /6000 pasos/,
+  );
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+    const first = await stepsYear
+      .locator('[data-date="2027-01-01"]')
+      .boundingBox();
+    const last = await stepsYear
+      .locator('[data-date="2027-12-31"]')
+      .boundingBox();
+    expect(first).toBeTruthy();
+    expect(last!.x + last!.width).toBeLessThanOrEqual(width);
+    expect(last!.x).toBeGreaterThan(first!.x);
+    expect(Math.abs(first!.width - first!.height)).toBeLessThan(1);
+  }
+  await stepsYear.screenshot({
+    path: "test-results/challenge-year-mobile.png",
+  });
   const separate = await browser.newContext();
   const result = await separate.request.post(
     "http://127.0.0.1:3100/api/register",

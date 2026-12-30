@@ -16,6 +16,7 @@ import {
   challengeGoalProgress,
   challengeWeek,
   challengeYearProgress,
+  challengeYearMap,
 } from "../lib/challenge-2027";
 import { challengeShareText } from "../lib/challenge-share";
 
@@ -137,4 +138,43 @@ test("reto: resumen comparte resultados seleccionados, sin identidad ni cifras s
   });
   assert.match(text, /1000 m \/ 7000 m/);
   assert.doesNotMatch(text, /@|racha|78%/);
+});
+
+test("reto: mapa anual alinea lunes–domingo y representa exactamente 365 días", () => {
+  const map = challengeYearMap(goal("steps", 70000), days, "2027-01-06");
+  const dates = map.cells
+    .filter((cell) => !cell.outside)
+    .map((cell) => cell.date);
+  assert.equal(dates.length, 365);
+  assert.equal(new Set(dates).size, 365);
+  assert.equal(dates[0], "2027-01-01");
+  assert.equal(dates.at(-1), "2027-12-31");
+  assert.equal(map.cells[4].date, "2027-01-01");
+  assert.equal(map.cells[7].date, "2027-01-04");
+  assert.equal(map.months.length, 12);
+  assert.equal(map.recordedDays, 2);
+  assert.equal(map.cells.find((cell) => cell.date === "2027-01-04")?.level, 3);
+  assert.equal(map.cells.find((cell) => cell.date === "2027-01-05")?.level, 1);
+  assert.equal(
+    map.cells.find((cell) => cell.date === "2027-01-06")?.value,
+    null,
+  );
+  const future = map.cells.find((cell) => cell.date === "2027-01-07")!;
+  assert.equal(future.future, true);
+  assert.equal(future.value, null);
+});
+
+test("reto: el mapa conserva los colores de dieta y las fuentes de actividad, sueño y distancia", () => {
+  const cell = (source: ChallengeSource, date: string, target: number) =>
+    challengeYearMap(goal(source, target), days, "2027-01-06").cells.find(
+      (cell) => cell.date === date,
+    )!;
+  assert.equal(cell("dietDays", "2027-01-04", 6).diet, "green");
+  assert.equal(cell("dietDays", "2027-01-05", 6).diet, "yellow");
+  assert.equal(cell("activityDays", "2027-01-05", 5).level, 4);
+  assert.equal(cell("sleepAverage", "2027-01-05", 450).level, 4);
+  assert.equal(cell("sleepAverage", "2027-01-04", 450).value, 420);
+  assert.equal(cell("swimDistance", "2027-01-04", 7000).level, 4);
+  assert.equal(cell("swimDistance", "2027-01-05", 7000).value, null);
+  assert.equal(cell("walkDistance", "2027-01-04", 10000).value, null);
 });

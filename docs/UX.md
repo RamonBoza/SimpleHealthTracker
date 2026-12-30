@@ -52,3 +52,5 @@ Las opciones y las operaciones administrativas conservan confirmación explícit
 ## Reto 2027
 
 Nueva entrada de navegación y tarjetas con progreso real por objetivo, metas configurables y cobertura de datos. Configuración inicial explícita y acceso al Diario como única fuente de registros. Vista previa del resumen antes de descargar o compartir. Se conservan las tarjetas y el estilo del prototipo, sustituyendo sus resultados simulados por datos reales; sin fotos, rachas ni porcentaje global. Detalle en [RETO_2027.md](RETO_2027.md).
+
+Los objetivos de Reto 2027 incorporan mapas anuales horizontales tipo contribuciones: 365 días, meses etiquetados, semáforo para alimentación e intensidad para métricas numéricas. El mapa anual permanece visible al cambiar de semana y cabe en móvil. No cambia las metas semanales ni el resumen compartible.
