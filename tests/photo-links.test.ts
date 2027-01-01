@@ -6,6 +6,7 @@ import {
   photoInputSchema,
   photoPresentation,
   photoUrlSchema,
+  drivePreviewUrl,
 } from "../lib/photo-links";
 import { schemaStatements } from "../lib/schema";
 
@@ -115,4 +116,41 @@ test("fotos: esquema idempotente y borrado en cascada de todos los enlaces al el
   } finally {
     db.close();
   }
+});
+
+test("Drive: normaliza archivos compartidos conservando resourcekey y eliminando otros parámetros", () => {
+  const expected = "https://drive.google.com/file/d/file_123-abc/preview";
+  for (const url of [
+    "https://drive.google.com/file/d/file_123-abc/view?usp=sharing",
+    "https://drive.google.com/file/d/file_123-abc/preview",
+    "https://drive.google.com/file/u/0/d/file_123-abc/view",
+    "https://drive.google.com/open?id=file_123-abc",
+    "https://drive.google.com/uc?export=download&id=file_123-abc",
+  ])
+    assert.equal(drivePreviewUrl(url), expected, url);
+  const keyed =
+    "https://drive.google.com/file/d/file_123-abc/view?resourcekey=0-key_ABC&usp=sharing&redirect=https://example.com";
+  assert.equal(drivePreviewUrl(keyed), expected + "?resourcekey=0-key_ABC");
+  assert.equal(
+    photoPresentation(keyed).embedUrl,
+    expected + "?resourcekey=0-key_ABC",
+  );
+});
+
+test("Drive: no incrusta carpetas, proveedores ajenos ni identificadores manipulados", () => {
+  for (const url of [
+    "https://drive.google.com/drive/folders/file_123-abc",
+    "https://drive.google.com/drive/folders/folder?id=file_123-abc",
+    "https://drive.google.com.example.com/file/d/file_123-abc/view",
+    "https://photos.google.com/file/d/file_123-abc/view",
+    "https://drive.google.com/open?id=https://example.com",
+    "https://drive.google.com/file/d/file%22%20onload%3Dalert(1)/view",
+    "https://drive.google.com/file/d/file_123-abc/view?resourcekey=%3Cscript%3E",
+    "https://user:password@drive.google.com/file/d/file_123-abc/view",
+  ])
+    assert.equal(drivePreviewUrl(url), null, url);
+  assert.equal(
+    photoPresentation("https://drive.google.com/drive/folders/folder").embedUrl,
+    undefined,
+  );
 });

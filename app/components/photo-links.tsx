@@ -52,7 +52,17 @@ function PhotoPreview({ photo }: { photo: PhotoLink }) {
   const presentation = photoPresentation(photo.url);
   return (
     <div className="photo-link-preview">
-      {presentation.preview && !failed ? (
+      {presentation.embedUrl && !failed ? (
+        <iframe
+          src={presentation.embedUrl}
+          title={`Vista previa de Google Drive del ${dateText(photo.date)}`}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          sandbox="allow-scripts allow-same-origin allow-popups"
+          allowFullScreen
+          onError={() => setFailed(true)}
+        />
+      ) : presentation.preview && !failed ? (
         <img
           src={photo.url}
           alt={`Foto de evolución del ${dateText(photo.date)}`}
@@ -70,7 +80,9 @@ function PhotoPreview({ photo }: { photo: PhotoLink }) {
           <p>
             {failed
               ? "Abre el original para comprobar el enlace o sus permisos."
-              : "Abre el original para ver la foto o el álbum en su servicio."}
+              : presentation.provider === "Google Drive"
+                ? "Para verla aquí, añade el enlace individual del archivo de Drive."
+                : "Abre el original para ver la foto o el álbum en su servicio."}
           </p>
         </div>
       )}
@@ -265,8 +277,9 @@ export default function PhotoLinks({
             </label>
             <p className="hint">
               Los enlaces directos JPG, PNG, WebP, GIF o AVIF compatibles
-              muestran una vista previa. Google Photos, Drive e Imgur se abren
-              en el original; no conectamos carpetas automáticamente.
+              muestran una vista previa. Los archivos individuales de Drive se
+              muestran con su visor. Google Photos, carpetas de Drive e Imgur se
+              abren en el original.
             </p>
             <div className="challenge-actions">
               <button type="submit" className="primary">
@@ -305,6 +318,12 @@ export default function PhotoLinks({
                 <Link2 size={13} aria-hidden="true" />{" "}
                 {photoPresentation(photo.url).provider}
               </span>
+              {photoPresentation(photo.url).embedUrl && (
+                <p className="hint">
+                  Si Drive solicita acceso, comprueba los permisos del archivo o
+                  abre el original.
+                </p>
+              )}
               <div className="challenge-actions">
                 <a
                   className="secondary"

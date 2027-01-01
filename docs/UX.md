@@ -64,3 +64,5 @@ El selector de fuente de objetivos añade peso, masa grasa, masa muscular, grasa
 ## Fotos por enlace
 
 Reto 2027 incorpora una galería por fecha, con formulario explícito de guardar, editar y eliminar. Se mantienen los valores ante fallos de guardado y la protección frente a abandonar cambios pendientes. Enlaces compartidos sin vista previa y errores de imagen ofrecen «Abrir original». Las imágenes conservan su proporción sin recorte. Aviso de permisos y conexión al proveedor externo; texto de privacidad actualizado. Detalles en [FOTOS_ENLACES.md](FOTOS_ENLACES.md).
+
+El visor de archivos individuales de Google Drive se integra en las tarjetas de fotos. Se mantiene «Abrir original» y una indicación para comprobar permisos si Google solicita acceso. La detección se aplica a enlaces guardados anteriormente, sin editar ni migrar registros. Las carpetas de Drive indican que se necesita el enlace de cada archivo.

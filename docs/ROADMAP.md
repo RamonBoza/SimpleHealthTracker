@@ -82,3 +82,5 @@ Simplificación posterior: se retira «Tu año» y se consolidan los mapas en Re
 ## Fotos de evolución mediante enlaces
 
 Añadido en Reto 2027: fecha y URL HTTPS, galería privada, edición y eliminación. Vista previa directa compatible y acceso al original para Photos/Drive/Imgur o ante errores. No se almacenan archivos ni se usa un proxy de imágenes de Vercel. La subida de archivos y la conexión automática con álbumes siguen fuera. Reglas y uso en [FOTOS_ENLACES.md](FOTOS_ENLACES.md).
+
+Ampliación de fotos: enlaces de archivos individuales de Drive muestran su visor dentro de la tarjeta, incluidos los enlaces ya guardados. Se conservan permisos y claves de recurso; las carpetas y Google Photos siguen como enlaces al original. No se almacenan archivos en Vercel.

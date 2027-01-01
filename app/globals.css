@@ -3730,11 +3730,15 @@ progress::-webkit-progress-value {
   aspect-ratio: 4 / 3;
   background: #f0f3ff;
 }
-.photo-link-preview img {
+.photo-link-preview img,
+.photo-link-preview iframe {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+}
+.photo-link-preview iframe {
+  border: 0;
 }
 .photo-link-placeholder {
   width: 100%;
